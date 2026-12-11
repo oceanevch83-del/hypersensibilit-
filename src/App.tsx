@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { CursorFX } from './components/CursorFX';
+import { AmbientLights } from './components/AmbientLights';
 import { Opening } from './sections/Opening';
 import { Overload } from './sections/Overload';
 import { Definition } from './sections/Definition';
@@ -11,6 +12,24 @@ import { Conclusion } from './sections/Conclusion';
 import { Sources } from './sections/Sources';
 import { CHAPTERS } from './data/chapters';
 import { sound, type Mood } from './lib/sound';
+
+/** Éléments qui jouent déjà leur propre musique : au clic, juste un « tic ». */
+const OWN_SOUND = '.eorb, .eorbs__actions button, .lab__stim, .card__hit, .icard__hit, .choice__opt, .recap__unlock';
+const CLICKABLE = 'a[href], button, [role="tab"], [role="button"], summary, label, input[type="checkbox"], input[type="radio"]';
+
+/** Un petit son à chaque clic sur un élément interactif (si le son est activé). */
+function useClickSounds() {
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as HTMLElement | null;
+      const el = t?.closest?.(CLICKABLE);
+      if (!el || (el as HTMLButtonElement).disabled) return;
+      sound.tap(el.closest(OWN_SOUND) ? null : undefined);
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+}
 
 /**
  * Observe la ligne médiane de l'écran : le bloc qui la traverse donne
@@ -31,7 +50,7 @@ function useNarrativeState() {
               root.dataset.mood = mood;
               sound.setMood(mood);
               const meta = document.querySelector('meta[name="theme-color"]');
-              meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0c0a0b');
+              meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#2b1838');
             }
           }
         }
@@ -60,6 +79,7 @@ function useNarrativeState() {
 
 export default function App() {
   const current = useNarrativeState();
+  useClickSounds();
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -71,6 +91,7 @@ export default function App() {
         Aller directement au récit
       </a>
       <Header current={current} />
+      <AmbientLights />
       <CursorFX />
       <main id="recit">
         <Opening onEnter={() => scrollTo('definir')} />

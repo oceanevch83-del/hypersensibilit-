@@ -16,8 +16,8 @@ Les idées, les exemples, les nuances et les références de ces deux articles f
 |---|----------|-----------------|
 | 01 | **Ouverture** | « T'inquiètes, c'était juste une blague » : une même phrase, deux façons de la recevoir. On entre avec ou sans le son. |
 | 02 | **Comprendre** | La définition d'Assenheim (2020), la SPS (Acevedo) et une carte cliquable des manifestations décrites dans les articles. |
-| 03 | **Trop intense** | La sirène sous la fenêtre, en scène pilotée par le défilement. Le chœur des émotions : six orbes de couleur à réveiller, déplacer et mélanger, chacune avec sa note de piano. Le laboratoire sensoriel : six stimuli et leurs ramifications de pensées. Ce n'est ni un test ni un diagnostic. |
-| 04 | **S'endurcir** | La cour de récréation, puis les injonctions (« Sois fort », « Prends sur toi »…) en cartes à retourner. Gazalé, Berès (*La Tendresse*) et Dejours. Le choix, présenté comme dans un jeu à choix sur une case de manga dessinée : dire ce que je ressens ou le garder pour moi (clic ou touches A / D). Une seule réponse possible : l'autre chemin est verrouillé jusqu'à la fin. |
+| 03 | **Trop intense** | La sirène sous la fenêtre, en scène pilotée par le défilement. Le chœur des émotions : six orbes de lumière à réveiller, déplacer et mélanger, chacune avec sa note de piano ; des fils de lumière relient les émotions éveillées. Le laboratoire sensoriel : six stimuli et leurs ramifications de pensées. Ce n'est ni un test ni un diagnostic. |
+| 04 | **S'endurcir** | La cour de récréation, puis les injonctions (« Sois fort », « Prends sur toi »…) en cartes à retourner. Gazalé, Berès (*La Tendresse*) et Dejours. Le choix, présenté comme dans un jeu à choix sur une case dessinée façon manga / dessin animé, en couleur et animée : dire ce que je ressens ou le garder pour moi (clic, ou touches A / D et flèches dès que le choix est à l'écran, y compris au retour sur le choix en fin de récit). Une seule réponse possible : l'autre chemin est verrouillé jusqu'à la fin. |
 | 05 | **L'ordinaire** | Un fil d'actualité simulé qui mesure le temps passé devant chaque contenu (tous fictifs). Ce que dit la recherche (Guo 2013, Mrug 2015, Courbet 2014). |
 | 06 | **La force** | Acevedo 2014 et 2018, Li 2023 (*JEP: General*). De vraies cartes 3D à retourner : Remarquer, Ressentir, Comprendre, Agir. Puis « Ce que la recherche suggère / ce qu'elle ne dit pas ». |
 | 07 | **Sans se laisser submerger** | Dejours, *Souffrance en France* (1998) : se protéger n'est pas devenir indifférent. Retour sur votre choix : on revoit sa scène et on déverrouille l'autre chemin et ses conséquences. Puis la citation finale et la question de clôture. |
@@ -28,14 +28,14 @@ Le site comprend aussi :
 - une bibliographie filtrable ;
 - les crédits de toutes les images.
 
-Tout le récit garde une seule palette, profonde et émotionnelle (prune, corail, or), avec des halos d'émotions qui flottent derrière le texte ; seule l'ouverture conserve sa nuit d'origine. Le curseur laisse une traînée aux couleurs des émotions, et chaque clic produit une onde (avec une note de piano si le son est actif). Avec le son, un piano génératif accompagne chaque séquence.
+Tout le récit, ouverture comprise, garde une seule palette, profonde et émotionnelle (prune, corail, or). Les six couleurs des émotions flottent en lumières diffuses derrière le texte et s'écartent doucement sous la souris. Le curseur est suivi d'une petite lumière qui respire et passe d'une couleur d'émotion à l'autre, avec une traînée de poussières lumineuses ; chaque clic produit une onde. Avec le son, chaque clic sur un élément interactif a son petit son, et un piano de fond (une valse lente, composée en direct et originale) accompagne chaque séquence : il reste discret et s'efface un instant sous chaque son interactif.
 
 ## Technologies
 
 - [Vite](https://vitejs.dev/) 5, [React](https://react.dev/) 18 et TypeScript ;
 - CSS natif, avec des variables d'« humeur » qui changent selon la séquence ;
 - polices auto-hébergées via `@fontsource` : Fraunces, IBM Plex Sans et IBM Plex Mono ;
-- ambiance sonore générée par la Web Audio API (nappe et piano génératif), donc sans fichier audio ;
+- ambiance sonore générée par la Web Audio API (nappe, piano de fond génératif et sons d'interaction), donc sans fichier audio ;
 - images issues de Wikimedia Commons, converties en WebP et stockées dans `public/images/`.
 
 Le site n'a aucun service tiers, aucun traceur et aucune clé d'API.

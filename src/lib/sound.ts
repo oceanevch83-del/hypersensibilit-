@@ -2,30 +2,93 @@
  * Ambiance sonore générée en direct avec la Web Audio API.
  * Aucun fichier n'est téléchargé.
  * - Une nappe grave et respirante, qui change de couleur selon le climat.
- * - Un piano génératif : quelques notes éparses, tirées d'une gamme propre à
- *   chaque séquence (calme, tendue, froide, chaleureuse). L'ouverture garde
- *   sa seule nappe.
- * - Des sons ponctuels (sirène, murmure, notes de piano) déclenchés
+ * - Un piano de fond, composé en direct (original) : une valse lente et tendre,
+ *   basse + accords légers + quelques notes de mélodie, sur une grille propre à
+ *   chaque séquence (calme, tendue, froide, chaleureuse). Il est volontairement
+ *   discret et feutré, et s'efface un instant à chaque son interactif.
+ *   L'ouverture garde sa seule nappe.
+ * - Des sons ponctuels (clics, sirène, murmure, notes de piano) déclenchés
  *   uniquement par une action du lecteur.
  */
 
 type Mood = 'surcharge' | 'definir' | 'intense' | 'froid' | 'chaleur';
 
 const MOOD_TONES: Record<Mood, { base: number; fifth: number; cutoff: number; noise: number; pad: number }> = {
-  surcharge: { base: 55, fifth: 82.4, cutoff: 520, noise: 0.05, pad: 1 },
-  definir: { base: 65.4, fifth: 98, cutoff: 700, noise: 0.02, pad: 0.55 },
-  intense: { base: 73.4, fifth: 110, cutoff: 620, noise: 0.035, pad: 0.6 },
-  froid: { base: 55, fifth: 82.4, cutoff: 380, noise: 0.02, pad: 0.5 },
-  chaleur: { base: 87.3, fifth: 130.8, cutoff: 1000, noise: 0.01, pad: 0.45 },
+  surcharge: { base: 55, fifth: 82.4, cutoff: 520, noise: 0.05, pad: 0.9 },
+  definir: { base: 65.4, fifth: 98, cutoff: 700, noise: 0.02, pad: 0.35 },
+  intense: { base: 73.4, fifth: 110, cutoff: 620, noise: 0.035, pad: 0.38 },
+  froid: { base: 55, fifth: 82.4, cutoff: 380, noise: 0.02, pad: 0.32 },
+  chaleur: { base: 87.3, fifth: 130.8, cutoff: 1000, noise: 0.01, pad: 0.3 },
 };
 
-/** Gammes du piano génératif (notes MIDI) et rythme, par climat. */
-const PIANO: Partial<Record<Mood, { notes: number[]; min: number; max: number; dyad: number; vel: number }>> = {
-  definir: { notes: [60, 64, 66, 67, 71, 72, 74, 76, 79], min: 1900, max: 3600, dyad: 0.25, vel: 0.34 },
-  intense: { notes: [62, 63, 65, 67, 69, 70, 74, 75, 77], min: 650, max: 1500, dyad: 0.35, vel: 0.3 },
-  froid: { notes: [69, 72, 76, 79, 81, 84, 88], min: 3200, max: 5600, dyad: 0.05, vel: 0.26 },
-  chaleur: { notes: [53, 57, 60, 65, 67, 69, 72, 74, 77, 81], min: 1300, max: 2600, dyad: 0.45, vel: 0.34 },
+/**
+ * Le piano de fond : une valse lente (3 temps). Pour chaque mesure, un accord
+ * de la grille : [basse, notes de l'accord]. La mélodie se promène, par petits
+ * pas, dans `melody`. `beat` = durée d'un temps (ms) ; `rest` = probabilité
+ * qu'une mesure n'ait pas de mélodie.
+ */
+interface Waltz {
+  chords: [number, number[]][];
+  melody: number[];
+  beat: number;
+  rest: number;
+  inner: boolean;
+}
+const PIANO: Partial<Record<Mood, Waltz>> = {
+  // tendre, en majeur
+  definir: {
+    chords: [
+      [48, [64, 67, 72]],
+      [45, [64, 69, 72]],
+      [41, [65, 69, 72]],
+      [43, [62, 67, 71]],
+    ],
+    melody: [72, 74, 76, 77, 79, 81, 84],
+    beat: 620,
+    rest: 0.35,
+    inner: true,
+  },
+  // plus serré, en mineur
+  intense: {
+    chords: [
+      [50, [62, 65, 69]],
+      [46, [62, 65, 70]],
+      [43, [62, 67, 70]],
+      [45, [61, 64, 69]],
+    ],
+    melody: [69, 70, 72, 74, 76, 77],
+    beat: 520,
+    rest: 0.45,
+    inner: true,
+  },
+  // presque rien : une basse, des notes hautes isolées
+  froid: {
+    chords: [
+      [45, [64, 69, 72]],
+      [40, [64, 67, 71]],
+    ],
+    melody: [76, 79, 81, 83, 84, 88],
+    beat: 900,
+    rest: 0.6,
+    inner: false,
+  },
+  // chaleureux, en majeur
+  chaleur: {
+    chords: [
+      [41, [65, 69, 72]],
+      [38, [65, 69, 74]],
+      [46, [65, 70, 74]],
+      [48, [64, 67, 72]],
+    ],
+    melody: [72, 74, 76, 77, 79, 81],
+    beat: 600,
+    rest: 0.3,
+    inner: true,
+  },
 };
+
+/** volume du piano de fond, relatif aux sons interactifs (= 1) */
+const BG_LEVEL = 0.32;
 
 export const midiToFreq = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -35,12 +98,16 @@ class SoundEngine {
   private dry: GainNode | null = null;
   private wet: GainNode | null = null;
   private padBus: GainNode | null = null;
+  /** bus du piano de fond : feutré, bas, qui s'efface sous les sons interactifs */
+  private bgBus: GainNode | null = null;
   private drone: { oscs: OscillatorNode[]; filter: BiquadFilterNode; noiseGain: GainNode } | null = null;
   private enabled = false;
   private ducked = false;
   private mood: Mood = 'surcharge';
   private timer: number | null = null;
   private lastNote = -1;
+  private beatIdx = 0;
+  private barIdx = 0;
 
   get isEnabled() {
     return this.enabled;
@@ -66,6 +133,13 @@ class SoundEngine {
     this.dry.connect(this.master);
     this.dry.connect(conv);
     conv.connect(this.wet).connect(this.master);
+
+    const bgLp = ctx.createBiquadFilter();
+    bgLp.type = 'lowpass';
+    bgLp.frequency.value = 2400;
+    this.bgBus = ctx.createGain();
+    this.bgBus.gain.value = BG_LEVEL;
+    this.bgBus.connect(bgLp).connect(this.dry);
 
     this.padBus = ctx.createGain();
     this.padBus.gain.value = 1;
@@ -138,9 +212,10 @@ class SoundEngine {
   /* ---------------------------- piano ---------------------------- */
 
   /** Une note de piano synthétisée : attaque franche, harmoniques qui s'éteignent. */
-  private pianoNote(midi: number, vel = 0.4, when = 0, pan = 0) {
+  private pianoNote(midi: number, vel = 0.4, when = 0, pan = 0, bus: AudioNode | null = null) {
     const ctx = this.ctx;
     if (!ctx || !this.dry) return;
+    const dest = bus ?? this.dry;
     const t0 = ctx.currentTime + when;
     const f = midiToFreq(midi);
     const dur = Math.max(1.4, 5.2 - (midi - 48) * 0.07);
@@ -176,20 +251,32 @@ class SoundEngine {
       o.start(t0);
       o.stop(t0 + dur + 0.05);
     }
-    if (panner) lp.connect(out).connect(panner).connect(this.dry);
-    else lp.connect(out).connect(this.dry);
+    if (panner) lp.connect(out).connect(panner).connect(dest);
+    else lp.connect(out).connect(dest);
   }
 
   /** Joue une note (interaction du lecteur). */
   note(midi: number, vel = 0.5, when = 0) {
     if (!this.enabled || !this.ctx) return;
+    this.dipBg();
     this.pianoNote(midi, vel, when, (Math.random() - 0.5) * 0.5);
   }
 
   /** Joue un accord, arpégé si `spread` > 0 (en secondes). */
   chord(midis: number[], vel = 0.4, spread = 0.06) {
     if (!this.enabled || !this.ctx) return;
+    this.dipBg(1.6);
     midis.forEach((m, i) => this.pianoNote(m, vel, i * spread, ((i / Math.max(1, midis.length - 1)) - 0.5) * 0.6));
+  }
+
+  /** Le piano de fond s'efface un instant, pour laisser entendre l'interaction. */
+  private dipBg(hold = 0.9) {
+    if (!this.ctx || !this.bgBus) return;
+    const t = this.ctx.currentTime;
+    const g = this.bgBus.gain;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(BG_LEVEL * 0.35, t, 0.05);
+    g.setTargetAtTime(BG_LEVEL, t + hold, 0.8);
   }
 
   private schedule() {
@@ -197,7 +284,8 @@ class SoundEngine {
     this.timer = null;
     const cfg = PIANO[this.mood];
     if (!this.enabled || !cfg) return;
-    const wait = cfg.min + Math.random() * (cfg.max - cfg.min);
+    // léger rubato : chaque temps varie un peu
+    const wait = cfg.beat * (0.94 + Math.random() * 0.12) * (this.beatIdx === 2 ? 1.08 : 1);
     this.timer = window.setTimeout(() => {
       this.timer = null;
       if (this.enabled && !this.ducked && document.visibilityState === 'visible') this.ambientStep();
@@ -207,17 +295,62 @@ class SoundEngine {
 
   private ambientStep() {
     const cfg = PIANO[this.mood];
-    if (!cfg) return;
-    // mouvement surtout conjoint, pour une ligne mélodique plutôt qu'un hasard pur
-    let idx = this.lastNote < 0 ? Math.floor(cfg.notes.length / 2) : this.lastNote + Math.round((Math.random() - 0.5) * 4);
-    idx = Math.max(0, Math.min(cfg.notes.length - 1, idx));
-    this.lastNote = idx;
-    const vel = cfg.vel * (0.7 + Math.random() * 0.4);
-    this.pianoNote(cfg.notes[idx], vel, 0, (Math.random() - 0.5) * 0.8);
-    if (Math.random() < cfg.dyad) {
-      const low = cfg.notes[Math.max(0, idx - 2 - Math.floor(Math.random() * 2))] - 12;
-      this.pianoNote(low, vel * 0.7, 0.02, -0.2);
+    if (!cfg || !this.bgBus) return;
+    const bus = this.bgBus;
+    const [bass, tones] = cfg.chords[this.barIdx % cfg.chords.length];
+    const beat = this.beatIdx;
+    if (beat === 0) {
+      // temps 1 : la basse, et parfois une note de mélodie
+      this.pianoNote(bass, 0.42, 0, -0.35, bus);
+      if (Math.random() > cfg.rest) this.melodyNote(cfg, tones, 0.05);
+    } else if (cfg.inner) {
+      // temps 2 et 3 : l'accord, très léger, comme une respiration
+      const pick = beat === 1 ? tones.slice(0, 2) : tones.slice(1);
+      pick.forEach((m, i) => this.pianoNote(m, 0.16, i * 0.015, 0.15 + i * 0.1, bus));
+      if (beat === 2 && Math.random() > cfg.rest + 0.25) this.melodyNote(cfg, tones, 0.02, 0.6);
     }
+    this.beatIdx = (beat + 1) % 3;
+    if (this.beatIdx === 0) this.barIdx = (this.barIdx + 1) % (cfg.chords.length * 64);
+  }
+
+  /** Une note de mélodie, par petits pas, attirée vers les notes de l'accord. */
+  private melodyNote(cfg: Waltz, tones: number[], when: number, soft = 1) {
+    const mel = cfg.melody;
+    let idx = this.lastNote < 0 ? Math.floor(mel.length / 3) : this.lastNote + Math.round((Math.random() - 0.5) * 3.2);
+    idx = Math.max(0, Math.min(mel.length - 1, idx));
+    // si une note de l'accord (à l'octave) est voisine, on la préfère
+    const pcs = tones.map((t) => t % 12);
+    if (!pcs.includes(mel[idx] % 12)) {
+      const near = [idx - 1, idx + 1].find((j) => j >= 0 && j < mel.length && pcs.includes(mel[j] % 12));
+      if (near !== undefined && Math.random() < 0.7) idx = near;
+    }
+    this.lastNote = idx;
+    this.pianoNote(mel[idx], (0.36 + Math.random() * 0.1) * soft, when, 0.25, this.bgBus);
+  }
+
+  /**
+   * Petit son de clic sur un élément interactif : un « tic » feutré et une
+   * note claire, tirée d'une gamme pentatonique (elle sonne toujours juste).
+   */
+  tap(midi?: number | null) {
+    if (!this.enabled || !this.ctx || !this.dry) return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime;
+    this.dipBg(0.6);
+    const o = ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(1500, t0);
+    o.frequency.exponentialRampToValueAtTime(700, t0 + 0.05);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.09, t0 + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.08);
+    o.connect(g).connect(this.dry);
+    o.start(t0);
+    o.stop(t0 + 0.1);
+    if (midi === null) return; // l'élément joue déjà sa propre musique : juste le « tic »
+    const PENTA = [72, 74, 76, 79, 81, 84];
+    this.pianoNote(midi ?? PENTA[Math.floor(Math.random() * PENTA.length)], 0.32, 0.005, (Math.random() - 0.5) * 0.6);
   }
 
   /* --------------------------- contrôle --------------------------- */
@@ -253,7 +386,11 @@ class SoundEngine {
   setMood(mood: Mood) {
     const changed = mood !== this.mood;
     this.mood = mood;
-    if (changed) this.lastNote = -1;
+    if (changed) {
+      this.lastNote = -1;
+      this.beatIdx = 0;
+      this.barIdx = 0;
+    }
     if (!this.ctx || !this.drone) return;
     const t = this.ctx.currentTime;
     const tone = MOOD_TONES[mood];
@@ -315,6 +452,7 @@ class SoundEngine {
   chime(freq = 660) {
     if (!this.enabled || !this.ctx) return;
     const midi = Math.round(69 + 12 * Math.log2(freq / 440));
+    this.dipBg();
     this.pianoNote(midi, 0.45);
   }
 }
