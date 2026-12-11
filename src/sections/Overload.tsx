@@ -3,6 +3,7 @@ import { ChapterHead } from '../components/ChapterHead';
 import { Reveal } from '../components/Reveal';
 import { Figure } from '../components/Figure';
 import { SensoryLab } from '../components/SensoryLab';
+import { EmotionOrbs } from '../components/EmotionOrbs';
 import { PodcastPlayer } from '../components/PodcastPlayer';
 import { podcasts } from '../data/podcasts';
 import { useScrollProgress } from '../hooks/useInView';
@@ -112,8 +113,8 @@ function SirenScene() {
 
 export function Overload() {
   return (
-    <section id="trop" className="chapter overload" data-mood="surcharge" aria-labelledby="trop-title">
-      <ChapterHead number="02" kicker="Quand tout devient trop intense" title={<span id="trop-title">Le bruit, la voix, le regard, le silence</span>}>
+    <section id="trop" className="chapter overload" data-mood="intense" aria-labelledby="trop-title">
+      <ChapterHead number="03" kicker="Quand tout devient trop intense" title={<span id="trop-title">Le bruit, la voix, le regard, le silence</span>}>
         Pour certaines personnes, un stimulus ne reste jamais un simple stimulus. Il se prolonge, se ramifie, résonne.
       </ChapterHead>
 
@@ -132,6 +133,8 @@ export function Overload() {
           </p>
         </Reveal>
       </div>
+
+      <EmotionOrbs />
 
       <SensoryLab />
 

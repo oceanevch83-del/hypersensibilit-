@@ -16,15 +16,16 @@ export interface Voice {
   name: string;
   color: string;
   line: string; // ce que dit la voix
+  note: number; // note de piano (MIDI), sur une gamme pentatonique pour que tout s'accorde
 }
 
 export const VOICES: Record<VoiceId, Voice> = {
-  vigilance: { id: 'vigilance', name: 'Vigilance', color: '#f2a541', line: 'Quelque chose se passe.' },
-  inquietude: { id: 'inquietude', name: 'Inquiétude', color: '#e5482f', line: 'Et si c’était grave ?' },
-  irritation: { id: 'irritation', name: 'Irritation', color: '#c8243a', line: 'C’est trop. Trop fort.' },
-  peine: { id: 'peine', name: 'Peine', color: '#5b7fd6', line: 'Quelqu’un a mal.' },
-  gene: { id: 'gene', name: 'Gêne', color: '#b56a8f', line: 'Qu’est-ce qu’ils pensent ?' },
-  compassion: { id: 'compassion', name: 'Compassion', color: '#e9a27c', line: 'Je voudrais aider.' },
+  vigilance: { id: 'vigilance', note: 74, name: 'Vigilance', color: '#f2a541', line: 'Quelque chose se passe.' },
+  inquietude: { id: 'inquietude', note: 71, name: 'Inquiétude', color: '#e5482f', line: 'Et si c’était grave ?' },
+  irritation: { id: 'irritation', note: 69, name: 'Irritation', color: '#c8243a', line: 'C’est trop. Trop fort.' },
+  peine: { id: 'peine', note: 62, name: 'Peine', color: '#5b7fd6', line: 'Quelqu’un a mal.' },
+  gene: { id: 'gene', note: 64, name: 'Gêne', color: '#b56a8f', line: 'Qu’est-ce qu’ils pensent ?' },
+  compassion: { id: 'compassion', note: 66, name: 'Compassion', color: '#e9a27c', line: 'Je voudrais aider.' },
 };
 
 /* ------------------------------------------------------------------ */
