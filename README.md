@@ -17,10 +17,10 @@ Les idées, les exemples, les nuances et les références de ces deux articles f
 | 01 | **Ouverture** | « T'inquiètes, c'était juste une blague » : une même phrase, deux façons de la recevoir. On entre avec ou sans le son. |
 | 02 | **Comprendre** | La définition d'Assenheim (2020), la SPS (Acevedo) et une carte cliquable des manifestations décrites dans les articles. |
 | 03 | **Trop intense** | La sirène sous la fenêtre, en scène pilotée par le défilement. Le chœur des émotions : six orbes de couleur à réveiller, déplacer et mélanger, chacune avec sa note de piano. Le laboratoire sensoriel : six stimuli et leurs ramifications de pensées. Ce n'est ni un test ni un diagnostic. |
-| 04 | **S'endurcir** | La cour de récréation, puis les injonctions (« Sois fort », « Prends sur toi »…) en cartes à retourner. Gazalé, Berès (*La Tendresse*) et Dejours. Un choix à la manière d'un jeu : dire ce que je ressens ou le garder pour moi. Une fois le choix fait, l'autre chemin est verrouillé jusqu'à la fin. |
+| 04 | **S'endurcir** | La cour de récréation, puis les injonctions (« Sois fort », « Prends sur toi »…) en cartes à retourner. Gazalé, Berès (*La Tendresse*) et Dejours. Le choix, présenté comme dans un jeu à choix sur une case de manga dessinée : dire ce que je ressens ou le garder pour moi (clic ou touches A / D). Une seule réponse possible : l'autre chemin est verrouillé jusqu'à la fin. |
 | 05 | **L'ordinaire** | Un fil d'actualité simulé qui mesure le temps passé devant chaque contenu (tous fictifs). Ce que dit la recherche (Guo 2013, Mrug 2015, Courbet 2014). |
 | 06 | **La force** | Acevedo 2014 et 2018, Li 2023 (*JEP: General*). De vraies cartes 3D à retourner : Remarquer, Ressentir, Comprendre, Agir. Puis « Ce que la recherche suggère / ce qu'elle ne dit pas ». |
-| 07 | **Sans se laisser submerger** | Dejours, *Souffrance en France* (1998) : se protéger n'est pas devenir indifférent. « Trouver la juste distance » entre vous et quelqu'un qui souffre, avec des jauges illustratives. Retour sur votre choix et déverrouillage de l'autre chemin. Puis la citation finale et la question de clôture. |
+| 07 | **Sans se laisser submerger** | Dejours, *Souffrance en France* (1998) : se protéger n'est pas devenir indifférent. Retour sur votre choix : on revoit sa scène et on déverrouille l'autre chemin et ses conséquences. Puis la citation finale et la question de clôture. |
 
 Le site comprend aussi :
 
@@ -28,7 +28,7 @@ Le site comprend aussi :
 - une bibliographie filtrable ;
 - les crédits de toutes les images.
 
-Les couleurs restent dans une même famille, profonde et émotionnelle : du violet (comprendre) au prune et cramoisi (le trop-plein), puis au bleu nuit (l'endurcissement) et au bois de rose (la force). Des halos d'émotions flottent derrière tout le récit. Avec le son, un piano génératif accompagne chaque séquence.
+Tout le récit garde une seule palette, profonde et émotionnelle (prune, corail, or), avec des halos d'émotions qui flottent derrière le texte ; seule l'ouverture conserve sa nuit d'origine. Le curseur laisse une traînée aux couleurs des émotions, et chaque clic produit une onde (avec une note de piano si le son est actif). Avec le son, un piano génératif accompagne chaque séquence.
 
 ## Technologies
 
@@ -44,7 +44,7 @@ Le site n'a aucun service tiers, aucun traceur et aucune clé d'API.
 
 - Textes alternatifs sur toutes les images, avec les crédits en légende.
 - Navigation complète au clavier : lien d'évitement, focus visible, menu des séquences avec piège de focus et touche Échap, flèches dans la carte des manifestations et dans le fil.
-- Option « réduire les animations », mémorisée. La préférence système `prefers-reduced-motion` est aussi respectée.
+- Option « réduire les animations », mémorisée (elle coupe aussi les effets du curseur). La préférence système `prefers-reduced-motion` est aussi respectée.
 - Son désactivé par défaut.
 - Mise en page adaptée au mobile.
 
