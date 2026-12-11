@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { CHAPTERS } from '../data/chapters';
 import { usePrefs } from '../lib/prefs';
 
@@ -7,7 +7,7 @@ interface Props {
 }
 
 export function Header({ current }: Props) {
-  const { soundOn, setSound, reduceMotion, setReduceMotion } = usePrefs();
+  const { soundOn, setSound, reduceMotion, setReduceMotion, volume, setVolume } = usePrefs();
   const [open, setOpen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -79,14 +79,28 @@ export function Header({ current }: Props) {
             className="hdr__icon"
             aria-pressed={soundOn}
             onClick={() => setSound(!soundOn)}
-            title={soundOn ? 'Couper le son d’ambiance' : 'Activer le son d’ambiance'}
+            title={soundOn ? 'Couper la musique et les sons' : 'Activer la musique et les sons'}
           >
-            <span className="sr-only">{soundOn ? 'Couper le son d’ambiance' : 'Activer le son d’ambiance'}</span>
+            <span className="sr-only">{soundOn ? 'Couper la musique et les sons' : 'Activer la musique et les sons'}</span>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M4 9v6h4l5 4V5L8 9H4z" />
               {soundOn ? <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path d="M17 9l5 6M22 9l-5 6" />}
             </svg>
           </button>
+          {soundOn && (
+            <label className="hdr__vol">
+              <span className="sr-only">Volume</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={volume}
+                onChange={(e) => setVolume(parseFloat(e.target.value))}
+                style={{ '--v': `${volume * 100}%` } as CSSProperties}
+              />
+            </label>
+          )}
           <button
             type="button"
             className="hdr__icon"

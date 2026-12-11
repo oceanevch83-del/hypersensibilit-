@@ -28,14 +28,28 @@ Le site comprend aussi :
 - une bibliographie filtrable ;
 - les crédits de toutes les images.
 
-Tout le récit, ouverture comprise, garde une seule palette, profonde et émotionnelle (prune, corail, or). Les six couleurs des émotions flottent en lumières diffuses derrière le texte et s'écartent doucement sous la souris. Le curseur est suivi d'une petite lumière qui respire et passe d'une couleur d'émotion à l'autre, avec une traînée de poussières lumineuses ; chaque clic produit une onde. Avec le son, chaque clic sur un élément interactif a son petit son, et un piano de fond (une valse lente, composée en direct et originale) accompagne chaque séquence : il reste très discret et s'efface un instant sous chaque son interactif. Tous les sons (émotions, clics, cartes) sont accordés sur la tonalité de la séquence en cours.
+Tout le récit, ouverture comprise, garde une seule palette, profonde et émotionnelle (prune, corail, or). Les six couleurs des émotions flottent en lumières diffuses derrière le texte et s'écartent doucement sous la souris. Le curseur est suivi d'une petite lumière qui respire et passe d'une couleur d'émotion à l'autre, avec une traînée de poussières lumineuses ; chaque clic produit une onde. Avec le son, chaque clic sur un élément interactif a son petit son (dans la tonalité de la musique).
+
+### Bande originale
+
+Le webdocumentaire a sa propre bande originale, une composition originale générée en direct dans le navigateur par la Web Audio API (aucun fichier audio, aucune musique existante reprise). Un thème simple en ré majeur, sur huit mesures, est joué par un piano doux, des cordes chaudes, un célesta cristallin et des textures aériennes. Il évolue avec le récit, en cinq variations enchaînées par des fondus de quatre secondes :
+
+| Séquences | Variation |
+|---|---|
+| Ouverture, définir | la découverte : piano délicat, notes de célesta, cordes à peine présentes |
+| Trop intense | la surcharge : le thème en écho, des arpèges qui se superposent, sans agressivité |
+| S'endurcir, l'ordinaire | l'endurcissement : si mineur, notes sèches et espacées, battement régulier, presque vide |
+| La force | la chaleur revient : les cordes portent le thème, le piano monte dans l'aigu |
+| Fin et sources | apaisée : le thème au piano seul, des cordes très douces |
+
+La musique ne démarre qu'après un geste du lecteur (« Entrer avec le son » ou le bouton son de l'en-tête). Un curseur règle le volume, et ce réglage est mémorisé. La musique s'efface un instant sous chaque son interactif et se coupe pendant l'écoute d'un extrait de podcast. Comme elle est synthétisée en direct, elle n'a pas le grain d'un enregistrement d'orchestre : pour une version enregistrée, il faudrait une piste produite avec un outil de composition et intégrée comme fichier audio.
 
 ## Technologies
 
 - [Vite](https://vitejs.dev/) 5, [React](https://react.dev/) 18 et TypeScript ;
 - CSS natif, avec des variables d'« humeur » qui changent selon la séquence ;
 - polices auto-hébergées via `@fontsource` : Fraunces, IBM Plex Sans et IBM Plex Mono ;
-- ambiance sonore générée par la Web Audio API (nappe, piano de fond génératif et sons d'interaction), donc sans fichier audio ;
+- ambiance sonore générée par la Web Audio API (bande originale générative et sons d'interaction), donc sans fichier audio ;
 - images issues de Wikimedia Commons, converties en WebP et stockées dans `public/images/`.
 
 Le site n'a aucun service tiers, aucun traceur et aucune clé d'API.

@@ -71,7 +71,7 @@ function InjunctionWall() {
     setFlipped(n);
     setSeen(new Set(seen).add(i));
     // une note froide, qui descend à mesure que les phrases s'accumulent
-    if (soundOn) sound.note([81, 79, 76, 74, 72, 69, 64][i % 7], 0.4);
+    if (soundOn) sound.note([81, 78, 76, 74, 71, 69, 66][i % 7], 0.4);
   };
   const done = seen.size === INJUNCTIONS.length;
   return (

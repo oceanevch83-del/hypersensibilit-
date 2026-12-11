@@ -15,7 +15,7 @@ const PAIRS: [string, string][] = [
 
 export function Conclusion({ onRestart }: { onRestart: () => void }) {
   return (
-    <section id="submerger" className="chapter conclusion" data-mood="chaleur" aria-labelledby="submerger-title">
+    <section id="submerger" className="chapter conclusion" data-mood="apaise" aria-labelledby="submerger-title">
       <ChapterHead number="07" kicker="Ressentir sans se laisser submerger" title={<span id="submerger-title">Être sensible n’est pas être incapable de faire face</span>}>
         Nous vivons dans un monde qui valorise la maîtrise de soi et la capacité à continuer malgré tout. Il faut être
         performant, gérer ses émotions, «&nbsp;passer à autre chose&nbsp;».

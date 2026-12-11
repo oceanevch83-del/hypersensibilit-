@@ -36,6 +36,7 @@
 /* Une seule palette pour tout le récit : un crépuscule prune, profond mais
    jamais noir, réchauffé par le corail et l'or du ciel de Munch.
    (Les noms de climat ne servent plus qu'à la musique.) */
+html[data-mood='apaise'],
 html[data-mood='definir'],
 html[data-mood='intense'],
 html[data-mood='froid'],

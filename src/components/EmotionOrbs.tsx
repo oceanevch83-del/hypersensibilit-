@@ -63,7 +63,11 @@ export function EmotionOrbs() {
     const t = window.setInterval(() => {
       const id = active[i % active.length];
       i += 1;
-      if (soundOn) sound.note(VOICES[id].note + (active.length > 4 && i % 3 === 0 ? 12 : 0), 0.28 + active.length * 0.03);
+      // la phrase ne joue que si la scène est à l'écran (et jamais pendant un extrait audio)
+      const r = stage.current?.getBoundingClientRect();
+      const visible = !!r && r.bottom > 0 && r.top < window.innerHeight;
+      if (soundOn && visible && !sound.isDucked)
+        sound.note(VOICES[id].note + (active.length > 4 && i % 3 === 0 ? 12 : 0), 0.28 + active.length * 0.03);
       setPing({ id, k: i });
     }, speed);
     return () => window.clearInterval(t);
