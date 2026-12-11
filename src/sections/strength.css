@@ -1,10 +1,7 @@
 /* bande de transition : du froid vers la lumière */
 .strength__dawn {
-  position: relative;
-  height: clamp(12rem, 34vh, 20rem);
-  background:
-    radial-gradient(60% 90% at 50% 100%, rgba(255, 196, 107, 0.45), transparent 70%),
-    linear-gradient(180deg, #19294b 0%, #3a2a55 40%, #4e2530 100%);
+  height: clamp(8rem, 22vh, 14rem);
+  background: radial-gradient(50% 80% at 50% 100%, color-mix(in srgb, var(--accent-2) 30%, transparent), transparent 70%);
 }
 
 .strength__light {

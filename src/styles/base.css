@@ -1,8 +1,7 @@
 /* ==========================================================================
    RESSENTIR — système visuel
-   Une seule famille de couleurs, profondes et émotionnelles, qui glisse avec
-   le récit : violet (comprendre), prune et cramoisi (le trop-plein), bleu nuit
-   (l'endurcissement), bois de rose (la force). L'ouverture garde sa nuit.
+   Une palette unique et émotionnelle (prune, corail, or) du début à la fin.
+   L'ouverture garde sa nuit d'origine.
    ========================================================================== */
 
 :root {
@@ -35,67 +34,25 @@
   color-scheme: dark;
 }
 
-/* Les climats du récit : une même famille de couleurs profondes et
-   émotionnelles (jamais noires), qui glisse du violet au rouge, puis au
-   bleu et au bois de rose. Seule l'ouverture garde sa nuit d'origine. */
-html[data-mood='definir'] {
-  --bg: #271d42;
-  --bg-2: #31264f;
-  --fg: #f5eefa;
-  --muted: #c9bedb;
-  --faint: rgba(245, 238, 250, 0.16);
-  --accent: #f6b04a;
-  --accent-2: #ef7896;
-  --focus: #f6b04a;
-  --glow-a: #6b4bd1;
-  --glow-b: #e0628a;
-  --glow-c: #f2a541;
-  --grain-opacity: 0.07;
-}
-
-html[data-mood='intense'] {
-  --bg: #3d1531;
-  --bg-2: #4b1b3d;
-  --fg: #fbefe8;
-  --muted: #dcbcc4;
-  --faint: rgba(251, 239, 232, 0.16);
-  --accent: #ff8a5c;
+/* Une seule palette pour tout le récit : un crépuscule prune, profond mais
+   jamais noir, réchauffé par le corail et l'or du ciel de Munch.
+   (Les noms de climat ne servent plus qu'à la musique.) L'ouverture garde sa nuit. */
+html[data-mood='definir'],
+html[data-mood='intense'],
+html[data-mood='froid'],
+html[data-mood='chaleur'] {
+  --bg: #2b1838;
+  --bg-2: #382147;
+  --fg: #f8eef2;
+  --muted: #d3c0d3;
+  --faint: rgba(248, 238, 242, 0.16);
+  --accent: #ff9470;
   --accent-2: #f6b04a;
   --focus: #f6b04a;
-  --glow-a: #e5482f;
-  --glow-b: #c8243a;
+  --glow-a: #7b3fa8;
+  --glow-b: #d9485f;
   --glow-c: #f2a541;
-  --grain-opacity: 0.08;
-}
-
-html[data-mood='froid'] {
-  --bg: #19294b;
-  --bg-2: #21355e;
-  --fg: #e8eff9;
-  --muted: #adbed7;
-  --faint: rgba(232, 239, 249, 0.15);
-  --accent: #9fd0ff;
-  --accent-2: #8fb0ec;
-  --focus: #b9dcff;
-  --glow-a: #3d6bd6;
-  --glow-b: #5b7fd6;
-  --glow-c: #7a5bb5;
-  --grain-opacity: 0.06;
-}
-
-html[data-mood='chaleur'] {
-  --bg: #4e2530;
-  --bg-2: #5d2e38;
-  --fg: #fff3ea;
-  --muted: #e6c6bc;
-  --faint: rgba(255, 243, 234, 0.16);
-  --accent: #ffc46b;
-  --accent-2: #ff9a7a;
-  --focus: #ffc46b;
-  --glow-a: #ff8f5a;
-  --glow-b: #f2a541;
-  --glow-c: #e9628a;
-  --grain-opacity: 0.06;
+  --grain-opacity: 0.07;
 }
 
 /* Les halos d'émotions qui flottent derrière tout le récit */
