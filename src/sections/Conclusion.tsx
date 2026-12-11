@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ChapterHead } from '../components/ChapterHead';
 import { Reveal } from '../components/Reveal';
 import { Cite } from '../components/Cite';
 import { Figure } from '../components/Figure';
 import { PodcastPlayer } from '../components/PodcastPlayer';
 import { ChoiceRecap } from '../components/ChoiceRecap';
-import { DISTANCE_ZONES } from '../data/interactions';
 import { podcasts } from '../data/podcasts';
-import { usePrefs } from '../lib/prefs';
-import { sound } from '../lib/sound';
 import './conclusion.css';
 
 const PAIRS: [string, string][] = [
@@ -16,124 +12,6 @@ const PAIRS: [string, string][] = [
   ['Avoir peur', 'et agir malgré cette peur.'],
   ['Pleurer', 'et rester solide.'],
 ];
-
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const ZONE_CHORDS: Record<string, number[]> = {
-  submerge: [50, 51, 53, 56],
-  touche: [53, 60, 65, 69, 72],
-  indifferent: [84],
-};
-
-/**
- * La juste distance : « vous » et « l'autre », qui souffre. Trop près, sa
- * détresse vous envahit et vous épuise ; trop loin, vous ne la voyez plus.
- * Les jauges sont une illustration : elles ne mesurent rien.
- */
-function DistanceSlider() {
-  const { soundOn } = usePrefs();
-  const [v, setV] = useState(8);
-  const [found, setFound] = useState(false);
-  const zone = DISTANCE_ZONES.find((z) => v >= z.min && v <= z.max) ?? DISTANCE_ZONES[1];
-  const prevZone = useRef(zone.id);
-  const d = v / 100;
-
-  useEffect(() => {
-    if (prevZone.current === zone.id) return;
-    prevZone.current = zone.id;
-    if (soundOn) sound.chord(ZONE_CHORDS[zone.id] ?? [], zone.id === 'indifferent' ? 0.18 : 0.34, 0.07);
-    if (zone.id === 'touche') setFound(true);
-  }, [zone.id, soundOn]);
-
-  const attention = 1 - d * d; // ce que l'on perçoit encore de sa détresse
-  const energie = 1 - (1 - d) * (1 - d); // ce qu'il vous reste de forces
-  const aide = clamp01((attention * energie) / 0.5625); // pouvoir aider : il faut les deux
-  const contagion = clamp01((0.32 - d) / 0.32); // sa détresse qui déteint sur vous
-  const fade = clamp01((d - 0.62) / 0.38); // l'autre qui disparaît du regard
-
-  const gauges: [string, number, string][] = [
-    ['Ce que vous percevez de sa détresse', attention, 'attention'],
-    ['Ce qu’il vous reste de forces', energie, 'energie'],
-    ['Ce que vous pouvez faire pour elle', aide, 'aide'],
-  ];
-
-  return (
-    <div className="dist wrap">
-      <p className="kicker">Interaction</p>
-      <h3 className="h3">Trouver la juste distance</h3>
-      <p className="dist__lead muted">
-        Quelqu’un, près de vous, va mal. Vous êtes tout contre sa douleur. Faites glisser le curseur pour trouver la
-        distance où vous pouvez encore la voir… sans vous y noyer.
-      </p>
-
-      <div
-        className={`dist__stage dist__stage--${zone.id}`}
-        style={{ '--d': d, '--contagion': contagion, '--fade': fade, '--link': aide } as CSSProperties}
-        aria-hidden="true"
-      >
-        <span className="dist__link" />
-        <span className="dist__who dist__who--me">
-          <span className="dist__orb dist__orb--me" />
-          <span className="dist__name ui">Vous</span>
-        </span>
-        <span className="dist__who dist__who--other">
-          <span className="dist__orb dist__orb--other">
-            <span className="dist__wave" />
-            <span className="dist__wave dist__wave--2" />
-          </span>
-          <span className="dist__name ui">L’autre</span>
-        </span>
-      </div>
-
-      <input
-        type="range"
-        min={0}
-        max={100}
-        value={v}
-        onChange={(e) => setV(Number(e.target.value))}
-        className="dist__range"
-        aria-label="Distance face à la souffrance de l’autre"
-        aria-valuetext={zone.label}
-      />
-      <div className="dist__labels ui">
-        {DISTANCE_ZONES.map((z) => (
-          <button
-            key={z.id}
-            type="button"
-            className={z.id === zone.id ? 'is-on' : ''}
-            aria-pressed={z.id === zone.id}
-            onClick={() => setV(Math.round((z.min + z.max) / 2))}
-          >
-            {z.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="dist__grid">
-        <ul className="dist__gauges" aria-label="Illustration">
-          {gauges.map(([label, value, id]) => (
-            <li key={id} className={`dist__gauge dist__gauge--${id}`}>
-              <span className="dist__gauge-label ui">{label}</span>
-              <span className="dist__bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value * 100)} aria-label={label}>
-                <span style={{ width: `${Math.round(value * 100)}%` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="dist__text" aria-live="polite">
-          <p className="dist__zone" key={zone.id}>
-            {zone.label}
-          </p>
-          <p>{zone.text}</p>
-          <p className="dist__from ui">{zone.from}</p>
-          {found && zone.id === 'touche' && (
-            <p className="dist__found">Ici, vous la voyez encore. Et vous tenez debout&nbsp;: c’est là qu’on peut aider.</p>
-          )}
-        </div>
-      </div>
-      <p className="disclaimer dist__note">Une illustration des idées de nos articles&nbsp;: les jauges ne mesurent rien.</p>
-    </div>
-  );
-}
 
 export function Conclusion({ onRestart }: { onRestart: () => void }) {
   return (
@@ -152,9 +30,6 @@ export function Conclusion({ onRestart }: { onRestart: () => void }) {
         ))}
       </div>
 
-      <DistanceSlider />
-
-      <ChoiceRecap />
 
       <div className="wrap dejours">
         <Reveal className="dejours__book">
@@ -223,6 +98,8 @@ export function Conclusion({ onRestart }: { onRestart: () => void }) {
           </p>
         </Reveal>
       </div>
+
+      <ChoiceRecap />
 
       <div className="finale">
         <div className="finale__fig">
