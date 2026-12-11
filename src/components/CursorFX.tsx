@@ -5,6 +5,8 @@ import { sound } from '../lib/sound';
 
 const COLORS = Object.values(VOICES).map((v) => v.color);
 const NOTES = [62, 64, 66, 69, 71, 74, 76];
+const RGB = COLORS.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+const rgba = (c: number[], a: number) => `rgba(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0}, ${a})`;
 
 interface Mote {
   x: number;
@@ -24,7 +26,8 @@ interface Ring {
 }
 
 /**
- * Le curseur des émotions : un halo qui suit la souris avec un léger retard,
+ * Le curseur des émotions : une petite lumière qui suit la souris avec un léger
+ * retard, respire et glisse lentement d'une couleur d'émotion à l'autre,
  * une traînée de poussières aux couleurs des émotions, et, à chaque clic,
  * une onde et un éclat de couleurs (avec une note de piano si le son est actif).
  * Rien n'est intercepté : le curseur du système reste visible et utilisable.
@@ -56,7 +59,8 @@ export function CursorFX() {
     const motes: Mote[] = [];
     const rings: Ring[] = [];
     const mouse = { x: -100, y: -100, on: false, hover: false };
-    const ring = { x: -100, y: -100, r: 16 };
+    const ring = { x: -100, y: -100, r: 10 };
+    const col = [...RGB[0]];
     let colorIdx = 0;
     let lastSpawn = 0;
     let raf = 0;
@@ -82,24 +86,37 @@ export function CursorFX() {
 
     const frame = () => {
       ctx.clearRect(0, 0, w, h);
-      // halo qui suit
+      // la lumière qui suit : un cœur vif, un halo diffus, sans contour
       if (mouse.on) {
-        ring.x += (mouse.x - ring.x) * 0.16;
-        ring.y += (mouse.y - ring.y) * 0.16;
-        ring.r += ((mouse.hover ? 28 : 16) - ring.r) * 0.2;
-        const c = COLORS[colorIdx % COLORS.length];
-        const g = ctx.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, ring.r * 2.6);
-        g.addColorStop(0, c + '33');
-        g.addColorStop(1, c + '00');
-        ctx.fillStyle = g;
+        const t = performance.now() / 1000;
+        ring.x += (mouse.x - ring.x) * 0.14;
+        ring.y += (mouse.y - ring.y) * 0.14;
+        ring.r += ((mouse.hover ? 17 : 10) - ring.r) * 0.15;
+        // la couleur glisse d'une émotion à l'autre (6 s par émotion)
+        const f = (t / 6) % RGB.length;
+        const c0 = RGB[Math.floor(f)];
+        const c1 = RGB[(Math.floor(f) + 1) % RGB.length];
+        const k = f % 1;
+        for (let j = 0; j < 3; j++) col[j] += (c0[j] + (c1[j] - c0[j]) * k - col[j]) * 0.08;
+        const r = ring.r * (1 + Math.sin(t * 2.4) * 0.08);
+        ctx.globalCompositeOperation = 'lighter';
+        const halo = ctx.createRadialGradient(ring.x, ring.y, 0, ring.x, ring.y, r * 5);
+        halo.addColorStop(0, rgba(col, 0.32));
+        halo.addColorStop(0.35, rgba(col, 0.12));
+        halo.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(ring.x, ring.y, ring.r * 2.6, 0, Math.PI * 2);
+        ctx.arc(ring.x, ring.y, r * 5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 244, 236, 0.75)';
-        ctx.lineWidth = 1.4;
+        const core = ctx.createRadialGradient(ring.x - r * 0.15, ring.y - r * 0.2, 0, ring.x, ring.y, r);
+        core.addColorStop(0, 'rgba(255, 248, 238, 0.9)');
+        core.addColorStop(0.3, rgba(col, 0.75));
+        core.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.arc(ring.x, ring.y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
       }
       // ondes des clics
       for (let i = rings.length - 1; i >= 0; i--) {
@@ -131,27 +148,24 @@ export function CursorFX() {
           motes.splice(i, 1);
           continue;
         }
-        ctx.globalAlpha = m.life * 0.9;
+        const mr = m.r * (0.6 + m.life * 0.4);
+        ctx.globalAlpha = m.life * 0.35;
         ctx.fillStyle = m.c;
         ctx.beginPath();
-        ctx.arc(m.x, m.y, m.r * (0.6 + m.life * 0.4), 0, Math.PI * 2);
+        ctx.arc(m.x, m.y, mr * 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = m.life * 0.9;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, mr, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
 
-      const settled = Math.abs(mouse.x - ring.x) < 0.3 && Math.abs(mouse.y - ring.y) < 0.3;
-      if (motes.length || rings.length || (mouse.on && !settled)) {
+      // la lumière respire tant que la souris est sur la page
+      if (motes.length || rings.length || mouse.on) {
         raf = requestAnimationFrame(frame);
       } else {
         running = false;
-        // redessine une dernière fois le halo immobile
-        if (mouse.on) {
-          ctx.strokeStyle = 'rgba(255, 244, 236, 0.75)';
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
-          ctx.stroke();
-        }
       }
     };
     const wake = () => {
@@ -198,7 +212,7 @@ export function CursorFX() {
       if (document.hidden) {
         cancelAnimationFrame(raf);
         running = false;
-      }
+      } else wake();
     };
 
     window.addEventListener('resize', resize);

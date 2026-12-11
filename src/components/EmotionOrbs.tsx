@@ -124,6 +124,41 @@ export function EmotionOrbs() {
         ref={stage}
         style={{ '--n': active.length, backgroundImage: wash || undefined } as CSSProperties}
       >
+        {/* des fils de lumière entre les émotions éveillées */}
+        <svg className="eorbs__threads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            {active.flatMap((a, i) =>
+              active.slice(i + 1).map((b) => (
+                <linearGradient
+                  key={`${a}-${b}`}
+                  id={`th-${a}-${b}`}
+                  gradientUnits="userSpaceOnUse"
+                  x1={pos[a].x}
+                  y1={pos[a].y}
+                  x2={pos[b].x}
+                  y2={pos[b].y}
+                >
+                  <stop offset="0" stopColor={VOICES[a].color} />
+                  <stop offset="1" stopColor={VOICES[b].color} />
+                </linearGradient>
+              )),
+            )}
+          </defs>
+          {active.flatMap((a, i) =>
+            active.slice(i + 1).map((b) => (
+              <line
+                key={`${a}-${b}`}
+                x1={pos[a].x}
+                y1={pos[a].y}
+                x2={pos[b].x}
+                y2={pos[b].y}
+                stroke={`url(#th-${a}-${b})`}
+                className="eorbs__thread"
+                vectorEffect="non-scaling-stroke"
+              />
+            )),
+          )}
+        </svg>
         {IDS.map((id, i) => {
           const v = VOICES[id];
           const on = active.includes(id);

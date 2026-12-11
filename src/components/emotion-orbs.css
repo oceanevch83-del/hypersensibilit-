@@ -31,6 +31,27 @@
   }
 }
 
+.eorbs__threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.eorbs__thread {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+  opacity: 0.75;
+  filter: drop-shadow(0 0 4px rgba(255, 240, 230, 0.6));
+  animation: eorb-thread 1.6s linear infinite;
+}
+@keyframes eorb-thread {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
 .eorb {
   --size: clamp(4.4rem, 11vw, 7rem);
   position: absolute;
@@ -62,45 +83,90 @@
     translate: calc(var(--n) * 1.2px) calc(5px + var(--n) * 1.5px);
   }
 }
+/* une orbe de lumière, pas une bille : un cœur clair, des volutes qui
+   tournent lentement, un halo flou, des bords qui se dissolvent */
 .eorb__core {
   position: absolute;
-  inset: 0;
+  inset: -18%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, color-mix(in srgb, var(--c) 30%, white) 0%, var(--c) 42%, color-mix(in srgb, var(--c) 40%, black) 100%);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c) 60%, transparent),
-    0 0 24px -4px var(--c);
-  opacity: 0.55;
-  filter: saturate(0.6);
-  transform: scale(0.82);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 250, 244, 0.95) 0%, color-mix(in srgb, var(--c) 55%, white) 12%, transparent 30%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 85%, transparent) 0%, color-mix(in srgb, var(--c) 45%, transparent) 38%, transparent 68%);
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  filter: saturate(0.7) blur(0.5px);
+  transform: scale(0.8);
   transition:
-    transform 0.5s var(--ease-out),
-    opacity 0.5s,
-    filter 0.5s,
-    box-shadow 0.5s;
+    transform 0.6s var(--ease-out),
+    opacity 0.6s,
+    filter 0.6s;
+}
+/* les volutes intérieures */
+.eorb__core::before {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    color-mix(in srgb, var(--c) 70%, white) 60deg,
+    transparent 140deg,
+    color-mix(in srgb, var(--c) 90%, transparent) 220deg,
+    transparent 300deg
+  );
+  filter: blur(7px);
+  opacity: 0.75;
+  animation: eorb-swirl calc(14s - var(--i) * 1s) linear infinite;
+}
+/* le halo, qui respire */
+.eorb__core::after {
+  content: '';
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 40%, transparent) 0%, transparent 65%);
+  filter: blur(10px);
+  animation: eorb-breathe calc(4.5s + var(--i) * 0.4s) ease-in-out infinite;
+}
+@keyframes eorb-swirl {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes eorb-breathe {
+  50% {
+    transform: scale(1.18);
+    opacity: 0.55;
+  }
 }
 .eorb:hover .eorb__core {
   opacity: 0.8;
-  transform: scale(0.9);
+  transform: scale(0.92);
 }
 .eorb.is-on .eorb__core {
   opacity: 1;
-  filter: saturate(1.15);
-  transform: scale(1.12);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--c) 80%, white),
-    0 0 50px 6px color-mix(in srgb, var(--c) 70%, transparent),
-    0 0 110px 20px color-mix(in srgb, var(--c) 30%, transparent);
+  filter: saturate(1.2) brightness(1.08);
+  transform: scale(1.18);
+}
+.eorb.is-on .eorb__core::before {
+  animation-duration: calc(5s - var(--n) * 0.4s);
+  opacity: 1;
+}
+.eorb.is-on .eorb__core::after {
+  inset: -60%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent) 0%, transparent 62%);
 }
 .eorb.is-on.is-ping .eorb__core {
   animation: eorb-ping 0.6s var(--ease-out);
 }
 @keyframes eorb-ping {
   0% {
-    transform: scale(1.32);
+    transform: scale(1.4);
+    filter: saturate(1.2) brightness(1.5);
   }
   100% {
-    transform: scale(1.12);
+    transform: scale(1.18);
   }
 }
 .eorb__name {
@@ -191,6 +257,9 @@
 }
 
 html.reduce-motion .eorb,
-html.reduce-motion .eorbs__stage.is-full {
+html.reduce-motion .eorbs__stage.is-full,
+html.reduce-motion .eorb__core::before,
+html.reduce-motion .eorb__core::after,
+html.reduce-motion .eorbs__thread {
   animation: none;
 }
