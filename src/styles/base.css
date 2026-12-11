@@ -1,7 +1,6 @@
 /* ==========================================================================
    RESSENTIR — système visuel
-   Une palette unique et émotionnelle (prune, corail, or) du début à la fin.
-   L'ouverture garde sa nuit d'origine.
+   Une palette unique et émotionnelle (prune, corail, or), du début à la fin.
    ========================================================================== */
 
 :root {
@@ -17,26 +16,26 @@
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --header-h: 3.5rem;
 
-  /* climat par défaut : surcharge */
-  --bg: #0c0a0b;
-  --bg-2: #171213;
-  --fg: #f3ebe3;
-  --muted: #b3a69c;
-  --faint: rgba(243, 235, 227, 0.14);
-  --accent: #e5482f;
-  --accent-2: #f2a541;
-  --focus: #f2a541;
-  --grain-opacity: 0.09;
-  --glow-a: #3a1a14;
-  --glow-b: #2a0f14;
-  --glow-c: #2e1d0c;
+  /* palette unique du récit, ouverture comprise */
+  --bg: #2b1838;
+  --bg-2: #382147;
+  --fg: #f8eef2;
+  --muted: #d3c0d3;
+  --faint: rgba(248, 238, 242, 0.16);
+  --accent: #ff9470;
+  --accent-2: #f6b04a;
+  --focus: #f6b04a;
+  --grain-opacity: 0.08;
+  --glow-a: #7b3fa8;
+  --glow-b: #d9485f;
+  --glow-c: #f2a541;
 
   color-scheme: dark;
 }
 
 /* Une seule palette pour tout le récit : un crépuscule prune, profond mais
    jamais noir, réchauffé par le corail et l'or du ciel de Munch.
-   (Les noms de climat ne servent plus qu'à la musique.) L'ouverture garde sa nuit. */
+   (Les noms de climat ne servent plus qu'à la musique.) */
 html[data-mood='definir'],
 html[data-mood='intense'],
 html[data-mood='froid'],
@@ -59,17 +58,17 @@ html[data-mood='chaleur'] {
 @property --glow-a {
   syntax: '<color>';
   inherits: true;
-  initial-value: #3a1a14;
+  initial-value: #7b3fa8;
 }
 @property --glow-b {
   syntax: '<color>';
   inherits: true;
-  initial-value: #2a0f14;
+  initial-value: #d9485f;
 }
 @property --glow-c {
   syntax: '<color>';
   inherits: true;
-  initial-value: #2e1d0c;
+  initial-value: #f2a541;
 }
 
 *,
