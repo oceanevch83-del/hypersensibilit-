@@ -1,0 +1,360 @@
+/* ---------------- Halos émotionnels ---------------- */
+.orbs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.orbs__orb {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(46vmin * var(--s));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c) 0%, transparent 68%);
+  opacity: var(--o);
+  mix-blend-mode: screen;
+  transform: translate(-50%, -50%);
+  filter: blur(18px);
+  animation: orb-drift var(--d) ease-in-out infinite alternate;
+  transition:
+    width 1.2s var(--ease-out),
+    opacity 1.2s var(--ease-out);
+}
+html[data-mood='chaleur'] .orbs__orb {
+  mix-blend-mode: multiply;
+}
+@keyframes orb-drift {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-42%, -58%) scale(1.08);
+  }
+  100% {
+    transform: translate(-58%, -46%) scale(0.95);
+  }
+}
+
+/* ---------------- Ouverture de séquence ---------------- */
+.chapter-head {
+  position: relative;
+  padding-top: clamp(6rem, 18vh, 12rem);
+  padding-bottom: clamp(3rem, 8vh, 6rem);
+}
+.chapter-head__num {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 144;
+  font-weight: 200;
+  font-size: clamp(6rem, 4rem + 12vw, 16rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--faint);
+  margin-bottom: -0.25em;
+  user-select: none;
+}
+.chapter-head .kicker {
+  margin: 0 0 1rem;
+}
+.chapter-head .h2 {
+  max-width: 16ch;
+}
+.chapter-head__lede {
+  max-width: 40rem;
+  margin-top: 1.8rem;
+  color: var(--muted);
+}
+
+/* ---------------- Figures ---------------- */
+.fig {
+  margin: 0;
+}
+.fig__frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.fig__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fig__fallback {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--accent) 35%, transparent), transparent 60%),
+    var(--bg-2);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  padding: 2rem;
+  text-align: center;
+}
+.fig__cap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.fig__caption {
+  color: var(--fg);
+  font-size: 0.86rem;
+}
+.fig__credit a {
+  color: inherit;
+}
+
+/* ---------------- Lecteur de podcast ---------------- */
+.pod {
+  --pod-bg: color-mix(in srgb, var(--fg) 5%, var(--bg));
+  position: relative;
+  max-width: 44rem;
+  margin: clamp(3rem, 8vh, 5rem) auto;
+  padding: clamp(1.4rem, 3vw, 2.2rem);
+  background: var(--pod-bg);
+  border-left: 3px solid var(--accent);
+}
+.pod__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pod__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+.pod__badge::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 25%, transparent);
+}
+.pod__title {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 48;
+  font-weight: 420;
+  font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+  line-height: 1.18;
+  margin: 0.8rem 0 0.4rem;
+}
+.pod__meta {
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+.pod__pitch {
+  margin: 0 0 0.7rem;
+  font-size: 0.98em;
+}
+.pod__why {
+  margin: 0 0 1.4rem;
+  font-size: 0.92em;
+  color: var(--muted);
+}
+.pod__why strong {
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 0.85em;
+}
+.pod__player {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.pod__play {
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: var(--bg);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out), background-color 0.25s;
+}
+.pod__play:hover {
+  transform: scale(1.06);
+  background: var(--fg);
+}
+.pod__play svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: currentColor;
+}
+.pod__spinner {
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pod__track {
+  flex: 1;
+  min-width: 0;
+}
+.pod__track input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.4rem;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.pod__track input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--faint) var(--pct));
+}
+.pod__track input[type='range']::-moz-range-track {
+  height: 3px;
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--faint) var(--pct));
+}
+.pod__track input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.pod__track input[type='range']::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg);
+}
+.pod__track input:disabled {
+  cursor: default;
+}
+.pod__times {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pod__skips {
+  display: flex;
+  gap: 0.4rem;
+}
+.pod__skips button {
+  background: none;
+  border: 1px solid var(--faint);
+  border-radius: 999px;
+  padding: 0.15em 0.7em;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+.pod__skips button:hover:not(:disabled) {
+  color: var(--fg);
+  border-color: var(--fg);
+}
+.pod__skips button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pod__error {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0;
+}
+.pod__link {
+  display: inline-block;
+  margin-top: 1.2rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.pod__link:hover {
+  color: var(--fg);
+}
+
+/* ---------------- Notes d'artiste ---------------- */
+.art-note {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--muted);
+  max-width: 26rem;
+}
+.art-note .origin-tag {
+  margin-bottom: 0.8rem;
+}
+.art-note p {
+  margin: 0;
+}
+
+/* ---------------- Blocs de citation ---------------- */
+.pull {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 96, 'SOFT' 40;
+  font-weight: 330;
+  font-size: clamp(1.7rem, 1.1rem + 2.6vw, 3.3rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  max-width: 22ch;
+  margin: 0 auto;
+  text-wrap: balance;
+}
+.pull--center {
+  text-align: center;
+}
+.pull em {
+  color: var(--accent);
+}
+
+.disclaimer {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 40rem;
+}
+.disclaimer::before {
+  content: 'i';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1px solid var(--faint);
+  font-style: italic;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
