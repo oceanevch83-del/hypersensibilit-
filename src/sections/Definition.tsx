@@ -121,9 +121,9 @@ function PerceptionMap() {
 export function Definition() {
   return (
     <section id="definir" className="chapter definition" data-mood="definir" aria-labelledby="definir-title">
-      <ChapterHead number="03" kicker="Comprendre" title={<span id="definir-title">Qu’est-ce que l’hypersensibilité&nbsp;?</span>}>
-        Ces personnes, on les appelle « hypersensibles ». Derrière le mot, une notion que la psychologie s’efforce de décrire
-        précisément.
+      <ChapterHead number="02" kicker="Comprendre" title={<span id="definir-title">Qu’est-ce que l’hypersensibilité&nbsp;?</span>}>
+        Avant d’entrer dans leur monde, un mot&nbsp;: «&nbsp;hypersensible&nbsp;». Derrière lui, une notion que la psychologie
+        s’efforce de décrire précisément.
       </ChapterHead>
 
       <DefinitionBlock />

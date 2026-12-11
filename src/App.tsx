@@ -66,14 +66,14 @@ export default function App() {
 
   return (
     <>
-      <a className="skip-link" href="#trop">
+      <a className="skip-link" href="#definir">
         Aller directement au récit
       </a>
       <Header current={current} />
       <main id="recit">
-        <Opening onEnter={() => scrollTo('trop')} />
-        <Overload />
+        <Opening onEnter={() => scrollTo('definir')} />
         <Definition />
+        <Overload />
         <Hardening />
         <Ordinary />
         <Strength />
