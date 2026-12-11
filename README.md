@@ -1,0 +1,108 @@
+# Ressentir — un webdocumentaire sur l'hypersensibilité
+
+> **Pourquoi ne sommes-nous pas tous hypersensibles dans un monde marqué par l'hyperviolence et la déshumanisation ?**
+> *Ressentir plus fort pour ne pas s'endurcir.*
+
+Webdocumentaire journalistique, immersif et interactif, construit à partir de deux articles :
+
+- **« Trop ressentir pour vivre dans un monde qui ne ressent plus »** ;
+- **« Et si l'hypersensibilité était une force dans un monde qui nous pousse à nous endurcir ? »**.
+
+Les idées, les exemples, les nuances et les références de ces deux articles forment le récit. Ils sont réorganisés et parfois condensés, mais aucun argument n'a été inventé. Tout ce qui a été ajouté est signalé dans la page « Sources & méthode » du site par l'étiquette « Complément », par opposition à « Cité dans nos articles ». Ces ajouts sont les podcasts, les œuvres d'art et les précisions vérifiées dans les études originales.
+
+## Les sept séquences
+
+| # | Séquence | Ce qu'on y fait |
+|---|----------|-----------------|
+| 01 | **Ouverture** | « T'inquiètes, c'était juste une blague » : une même phrase, deux façons de la recevoir. On entre avec ou sans le son. |
+| 02 | **Trop intense** | La sirène sous la fenêtre, en scène pilotée par le défilement. Le laboratoire sensoriel : six stimuli, leurs ramifications de pensées et les « voix » émotionnelles. Ce n'est ni un test ni un diagnostic. |
+| 03 | **Comprendre** | La définition d'Assenheim (2020), la SPS (Acevedo) et une carte cliquable des manifestations décrites dans les articles. |
+| 04 | **S'endurcir** | La cour de récréation, le mur des injonctions, puis Gazalé, Berès (*La Tendresse*) et Dejours. Interaction : dire ce que je ressens ou le garder pour moi. |
+| 05 | **L'ordinaire** | Un fil d'actualité simulé qui mesure le temps passé devant chaque contenu (tous fictifs). Ce que dit la recherche (Guo 2013, Mrug 2015, Courbet 2014). |
+| 06 | **La force** | Acevedo 2014 et 2018, Li 2023 (*JEP: General*). De vraies cartes 3D à retourner : Remarquer, Ressentir, Comprendre, Agir. Puis « Ce que la recherche suggère / ce qu'elle ne dit pas ». |
+| 07 | **Sans se laisser submerger** | Dejours, *Souffrance en France* (1998) : se protéger n'est pas devenir indifférent. Un curseur de distance émotionnelle, puis la citation finale et la question de clôture. |
+
+Le site comprend aussi :
+
+- six épisodes de podcasts de Radio France, intégrés dans les séquences avec un lecteur (fichiers audio officiels) ;
+- une bibliographie filtrable ;
+- les crédits de toutes les images.
+
+L'atmosphère évolue d'une séquence à l'autre : sombre et saturée, puis froide et mécanique, puis chaude et lumineuse.
+
+## Technologies
+
+- [Vite](https://vitejs.dev/) 5, [React](https://react.dev/) 18 et TypeScript ;
+- CSS natif, avec des variables d'« humeur » qui changent selon la séquence ;
+- polices auto-hébergées via `@fontsource` : Fraunces, IBM Plex Sans et IBM Plex Mono ;
+- ambiance sonore générée par la Web Audio API, donc sans fichier audio ;
+- images issues de Wikimedia Commons, converties en WebP et stockées dans `public/images/`.
+
+Le site n'a aucun service tiers, aucun traceur et aucune clé d'API.
+
+## Accessibilité
+
+- Textes alternatifs sur toutes les images, avec les crédits en légende.
+- Navigation complète au clavier : lien d'évitement, focus visible, menu des séquences avec piège de focus et touche Échap, flèches dans la carte des manifestations et dans le fil.
+- Option « réduire les animations », mémorisée. La préférence système `prefers-reduced-motion` est aussi respectée.
+- Son désactivé par défaut.
+- Mise en page adaptée au mobile.
+
+## Installation et lancement
+
+Prérequis : Node.js 18 ou plus récent.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Le site est alors servi sur http://localhost:5173.
+
+## Build de production
+
+```bash
+npm run build
+```
+
+```bash
+npm run preview
+```
+
+Le site statique est généré dans `dist/`. La configuration `base: './'` permet de le servir depuis n'importe quel sous-dossier.
+
+## Déploiement
+
+### GitHub Pages (configuré)
+
+Le workflow `.github/workflows/deploy.yml` construit et publie le site à chaque push sur `main`. Il faut que **Settings → Pages → Build and deployment → Source** soit réglé sur **GitHub Actions**.
+
+URL : https://oceanevch83-del.github.io/hypersensibilit-/
+
+### Vercel (alternative)
+
+Importer le dépôt sur vercel.com. Vercel détecte Vite automatiquement :
+
+- commande de build : `npm run build` ;
+- dossier de sortie : `dist`.
+
+## Structure
+
+```
+src/
+  sections/    les 7 séquences et la page Sources (un fichier .tsx et un .css chacune)
+  components/  lecteur de podcast, laboratoire sensoriel, fil, cartes, en-tête…
+  data/        sources.ts (bibliographie), podcasts.ts, interactions.ts, images.ts, chapters.ts
+  lib/         moteur sonore, préférences
+  hooks/       apparition au défilement, progression des scènes
+public/images/ œuvres et photographies (crédits dans src/data/images.ts)
+```
+
+## Sources et avertissement
+
+Toutes les références sont listées, avec leurs liens, dans la section « Sources & méthode » du site et dans `src/data/sources.ts`.
+
+Ce webdocumentaire ne remplace pas un avis médical ou psychologique. Les interactions mettent en scène des situations décrites dans les articles. Elles ne mesurent rien et ne diagnostiquent rien.
