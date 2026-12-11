@@ -12,13 +12,16 @@ import './styles/components.css';
 import './styles/header.css';
 import App from './App';
 import { PrefsProvider } from './lib/prefs';
+import { ChoiceProvider } from './lib/choice';
 
 document.documentElement.dataset.mood = 'surcharge';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <PrefsProvider>
-      <App />
+      <ChoiceProvider>
+        <App />
+      </ChoiceProvider>
     </PrefsProvider>
   </StrictMode>,
 );

@@ -4,10 +4,13 @@ import { Reveal } from '../components/Reveal';
 import { Cite } from '../components/Cite';
 import { Figure } from '../components/Figure';
 import { PodcastPlayer } from '../components/PodcastPlayer';
+import { ChoiceGame } from '../components/ChoiceGame';
 import { INJUNCTIONS } from '../data/interactions';
 import { IMAGES } from '../data/images';
 import { podcasts } from '../data/podcasts';
 import { useScrollProgress } from '../hooks/useInView';
+import { usePrefs } from '../lib/prefs';
+import { sound } from '../lib/sound';
 import './hardening.css';
 
 const BEATS = [
@@ -55,10 +58,22 @@ function PlaygroundScene() {
   );
 }
 
-/** Le mur des injonctions : des phrases répétées mécaniquement ; chacune se déplie sur ce qu'elle apprend. */
+/** Le mur des injonctions : des phrases répétées mécaniquement ; chaque carte se retourne sur ce qu'elle apprend. */
 function InjunctionWall() {
-  const [open, setOpen] = useState<number | null>(null);
+  const { soundOn } = usePrefs();
+  const [flipped, setFlipped] = useState<Set<number>>(new Set());
+  const [seen, setSeen] = useState<Set<number>>(new Set());
   const rows = 4;
+  const flip = (i: number) => {
+    const n = new Set(flipped);
+    if (n.has(i)) n.delete(i);
+    else n.add(i);
+    setFlipped(n);
+    setSeen(new Set(seen).add(i));
+    // une note froide, qui descend à mesure que les phrases s'accumulent
+    if (soundOn) sound.note([81, 79, 76, 74, 72, 69, 64][i % 7], 0.4);
+  };
+  const done = seen.size === INJUNCTIONS.length;
   return (
     <div className="wall" data-mood="froid">
       <div className="wall__bg" aria-hidden="true">
@@ -74,115 +89,50 @@ function InjunctionWall() {
         <p className="kicker">Interaction</p>
         <h3 className="h3">Ce que ces phrases nous apprennent</h3>
         <p className="wall__lead muted">
-          Avec le temps, on apprend. Cliquez sur une phrase pour voir ce qu’elle enseigne, à force d’être répétée.
+          On les entend dès l’enfance. Retournez chaque carte pour voir ce qu’elle enseigne, à force d’être répétée.
         </p>
-        <ul className="wall__list">
-          {INJUNCTIONS.map((inj, i) => (
-            <li key={inj.text}>
-              <button
-                type="button"
-                className={`wall__btn ${open === i ? 'is-open' : ''}`}
-                aria-expanded={open === i}
-                onClick={() => setOpen(open === i ? null : i)}
-              >
-                <span className="wall__said">«&nbsp;{inj.text}&nbsp;»</span>
-                <span className="wall__teach" aria-hidden={open !== i}>
-                  On apprend <strong>{inj.teaches}</strong>.
-                </span>
-              </button>
-            </li>
-          ))}
+        <ul className="icards">
+          {INJUNCTIONS.map((inj, i) => {
+            const on = flipped.has(i);
+            return (
+              <li key={inj.text} className={`icard ${on ? 'is-flipped' : ''}`}>
+                <button
+                  type="button"
+                  className="icard__hit"
+                  aria-pressed={on}
+                  aria-label={`« ${inj.text} » — ${on ? 'revenir au recto' : 'retourner la carte'}`}
+                  onClick={() => flip(i)}
+                />
+                <div className="icard__inner">
+                  <div className="icard__face icard__face--front" aria-hidden={on}>
+                    <span className="icard__num">{String(i + 1).padStart(2, '0')}</span>
+                    <p className="icard__said">«&nbsp;{inj.text}&nbsp;»</p>
+                    <span className="icard__cta ui">
+                      Retourner <span aria-hidden="true">↻</span>
+                    </span>
+                  </div>
+                  <div className="icard__face icard__face--back" aria-hidden={!on}>
+                    <span className="icard__num">«&nbsp;{inj.text}&nbsp;»</span>
+                    <p className="icard__learn">On apprend</p>
+                    <p className="icard__teach">{inj.teaches}.</p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
         </ul>
-      </div>
-    </div>
-  );
-}
-
-const PATHS = {
-  dire: {
-    label: 'Dire ce que je ressens',
-    act: '« Est-ce qu’on peut arrêter ? Ça me met mal à l’aise. »',
-    now: 'Demander d’arrêter est souvent perçu comme une façon de gâcher l’ambiance.',
-    cost: 'Le regard des autres, le risque de passer pour « trop sensible ».',
-    opens:
-      'Reconnaître ce qui nous atteint, accepter sa vulnérabilité. Et rappeler que certaines choses ne devraient pas devenir normales.',
-  },
-  taire: {
-    label: 'Garder ça pour moi',
-    act: 'Sourire, se taire. Et répondre « ça va » si l’on demande.',
-    now: 'Rire devant une vidéo violente semble normal. Personne ne remarque rien.',
-    cost: 'Souffrir de la violence que l’on voit, mais aussi de ne pas pouvoir exprimer ce que l’on ressent.',
-    opens:
-      'Se protéger du regard des autres, sur le moment. Mais à force de cacher ce que nous ressentons, ne risquons-nous pas de moins reconnaître ce que ressentent les autres ?',
-  },
-} as const;
-
-/** Une même situation, deux réactions. */
-function TwoPaths() {
-  const [choice, setChoice] = useState<keyof typeof PATHS | null>(null);
-  const [seen, setSeen] = useState<Set<string>>(new Set());
-  const pick = (k: keyof typeof PATHS) => {
-    setChoice(k);
-    setSeen((s) => new Set(s).add(k));
-  };
-  const path = choice ? PATHS[choice] : null;
-  return (
-    <div className="paths wrap" data-mood="froid">
-      <p className="kicker">Interaction</p>
-      <h3 className="h3">Une même situation, deux réactions</h3>
-      <div className="paths__scene">
-        <p>
-          Entre amis. Quelqu’un montre une vidéo violente sur son téléphone. Tout le monde rit. Vous, non&nbsp;: l’image vous
-          reste.
+        <p className="icards__count" aria-live="polite">
+          {done ? (
+            <>
+              Des phrases ordinaires. Mises bout à bout, un apprentissage&nbsp;: <em>celui de l’endurcissement.</em>
+            </>
+          ) : (
+            <span className="ui muted">
+              {seen.size}/{INJUNCTIONS.length} cartes retournées
+            </span>
+          )}
         </p>
       </div>
-      <div className="paths__choices" role="group" aria-label="Choisir une réaction">
-        {(Object.keys(PATHS) as (keyof typeof PATHS)[]).map((k) => (
-          <button
-            key={k}
-            type="button"
-            className={`paths__choice paths__choice--${k} ${choice === k ? 'is-active' : ''}`}
-            aria-pressed={choice === k}
-            aria-controls="paths-result"
-            onClick={() => pick(k)}
-          >
-            <span className="paths__choice-label">{PATHS[k].label}</span>
-            {seen.has(k) && choice !== k && <span className="paths__seen ui">déjà exploré</span>}
-          </button>
-        ))}
-      </div>
-      <div id="paths-result" className="paths__result" aria-live="polite">
-        {path ? (
-          <div className={`paths__card paths__card--${choice}`} key={choice}>
-            <p className="paths__act">{path.act}</p>
-            <dl>
-              <div>
-                <dt className="ui">Sur le moment</dt>
-                <dd>{path.now}</dd>
-              </div>
-              <div>
-                <dt className="ui">Ce que cela coûte</dt>
-                <dd>{path.cost}</dd>
-              </div>
-              <div>
-                <dt className="ui">Ce que cela permet</dt>
-                <dd>{path.opens}</dd>
-              </div>
-            </dl>
-          </div>
-        ) : (
-          <p className="paths__placeholder muted">Choisissez une réaction pour en découvrir les enjeux.</p>
-        )}
-      </div>
-      {seen.size === 2 && (
-        <Reveal className="paths__nuance">
-          <p>
-            Il n’y a pas d’un côté ceux qui disent et de l’autre ceux qui taisent&nbsp;: chacun passe de l’un à l’autre selon
-            les moments, et se taire peut être une manière de se protéger. Mais{' '}
-            <strong>il existe une différence entre se protéger et devenir indifférent.</strong>
-          </p>
-        </Reveal>
-      )}
     </div>
   );
 }
@@ -310,7 +260,7 @@ export function Hardening() {
           </Reveal>
         </div>
 
-        <TwoPaths />
+        <ChoiceGame />
 
         <div className="wrap">
           <PodcastPlayer podcast={podcasts.virilite} />
