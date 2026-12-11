@@ -1,0 +1,402 @@
+.hardening__cava {
+  font-style: italic;
+  margin-bottom: 1.6rem !important;
+}
+
+/* ---------------- La cour ---------------- */
+.yard {
+  position: relative;
+  height: 380vh;
+  margin-top: clamp(3rem, 8vh, 6rem);
+}
+.yard__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.yard__img {
+  position: absolute;
+  inset: 0;
+}
+.yard__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 50%;
+  filter: saturate(calc(1.15 - var(--cold) * 1.15)) brightness(calc(0.62 - var(--cold) * 0.18)) contrast(calc(1 + var(--cold) * 0.15));
+  transform: scale(calc(1.04 + var(--cold) * 0.08));
+}
+.yard__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--bg) 0%, transparent 25%, transparent 70%, var(--bg) 100%),
+    rgba(30, 48, 62, calc(var(--cold) * 0.45));
+  mix-blend-mode: normal;
+}
+.yard__text {
+  position: relative;
+  width: min(44rem, 88vw);
+  min-height: 12rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #f3ebe3;
+}
+.yard__beat {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 72;
+  font-weight: 340;
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.9rem);
+  line-height: 1.18;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(4px);
+  transition:
+    opacity 0.7s var(--ease-out),
+    transform 0.8s var(--ease-out),
+    filter 0.7s;
+}
+.yard__beat.is-on {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+.yard__beat.is-past {
+  transform: translateY(-18px);
+}
+.yard__beat--voice {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 0.9rem + 2vw, 2.5rem);
+  letter-spacing: -0.01em;
+  color: #cfe2f0;
+}
+.yard__tear {
+  position: absolute;
+  left: 50%;
+  bottom: -2.5rem;
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 35% 35%, #fff, #9fc3dd 60%);
+  transform: translateX(-50%) scale(var(--t));
+  opacity: var(--t);
+  box-shadow: 0 0 20px rgba(159, 195, 221, 0.8);
+}
+.yard__credit {
+  position: absolute;
+  bottom: 1rem;
+  right: var(--gutter);
+  font-size: 0.7rem;
+  color: rgba(243, 235, 227, 0.6);
+  max-width: 30rem;
+  text-align: right;
+}
+.yard__credit a {
+  color: inherit;
+}
+
+/* ---------------- Le mur des injonctions ---------------- */
+.wall {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(4rem, 12vh, 8rem);
+  isolation: isolate;
+}
+.wall__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 1rem + 3vw, 3.4rem);
+  color: var(--fg);
+  opacity: 0.06;
+  white-space: nowrap;
+  user-select: none;
+}
+.wall__row {
+  display: flex;
+  gap: 2.5rem;
+  animation: march 60s linear infinite;
+  animation-direction: alternate;
+  animation-delay: calc(var(--r) * -11s);
+}
+.wall__row:nth-child(even) {
+  animation-direction: alternate-reverse;
+}
+@keyframes march {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.wall__front .kicker {
+  margin: 0 0 0.6rem;
+}
+.wall__lead {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  max-width: 36rem;
+}
+.wall__list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--faint);
+}
+.wall__list li {
+  border-bottom: 1px solid var(--faint);
+}
+.wall__btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 1.1rem 0.2rem;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.wall__said {
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 0.9rem + 1.1vw, 1.8rem);
+  letter-spacing: -0.02em;
+  transition: color 0.3s, letter-spacing 0.4s var(--ease-out);
+}
+.wall__btn:hover .wall__said {
+  color: var(--accent);
+}
+.wall__btn.is-open .wall__said {
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.wall__teach {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.25rem);
+  color: var(--muted);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.4s var(--ease-out),
+    transform 0.5s var(--ease-out);
+}
+.wall__teach strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+.wall__btn.is-open .wall__teach {
+  opacity: 1;
+  transform: none;
+}
+.wall__btn:not(.is-open)::after {
+  content: '+';
+  justify-self: end;
+}
+@media (max-width: 700px) {
+  .wall__btn {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+  .wall__teach {
+    display: none;
+  }
+  .wall__btn.is-open .wall__teach {
+    display: block;
+  }
+}
+
+/* ---------------- Virilité ---------------- */
+.hardening__virility {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: center;
+  padding-block: clamp(3rem, 10vh, 6rem);
+}
+.hardening__fig .fig__frame {
+  aspect-ratio: 3 / 4;
+}
+.hardening__fig img {
+  filter: grayscale(0.4) contrast(1.05);
+}
+.hardening__text.prose {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .hardening__virility {
+    grid-template-columns: 1fr;
+  }
+}
+
+.refs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--faint);
+}
+.ref {
+  padding: 1.6rem clamp(1rem, 2vw, 1.8rem) 1.8rem 0;
+  border-bottom: 1px solid var(--faint);
+}
+.ref + .ref {
+  padding-left: clamp(1rem, 2vw, 1.8rem);
+  border-left: 1px solid var(--faint);
+}
+.ref__type {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.ref__name {
+  font-family: var(--font-display);
+  font-weight: 420;
+  font-size: 1.5rem;
+  margin: 0.6rem 0 0.3rem;
+}
+.ref__work {
+  font-size: 0.92rem;
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+}
+.ref__idea {
+  margin: 0 0 1rem;
+}
+.ref__link {
+  font-size: 0.8rem;
+}
+@media (max-width: 860px) {
+  .refs {
+    grid-template-columns: 1fr;
+  }
+  .ref + .ref {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+.hardening__question {
+  margin-top: 2rem !important;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.2rem, 1rem + 0.8vw, 1.6rem);
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* ---------------- Deux réactions ---------------- */
+.paths {
+  padding-block: clamp(3rem, 10vh, 6rem);
+  max-width: 64rem;
+}
+.paths .kicker {
+  margin: 0 0 0.6rem;
+}
+.paths__scene {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  font-style: italic;
+  max-width: 40rem;
+}
+.paths__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1.8rem 0;
+}
+.paths__choice {
+  position: relative;
+  padding: 1.4rem 1.2rem;
+  border: 1px solid var(--faint);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.3s,
+    background-color 0.3s,
+    color 0.3s;
+}
+.paths__choice-label {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.5rem);
+}
+.paths__choice:hover {
+  border-color: var(--fg);
+}
+.paths__choice.is-active {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+}
+.paths__seen {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+.paths__result {
+  min-height: 12rem;
+}
+.paths__placeholder {
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+.paths__card {
+  animation: panel-in 0.6s var(--ease-out);
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.paths__act {
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  margin: 0 0 1.4rem;
+  color: var(--accent);
+}
+.paths__card dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+}
+.paths__card dt {
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--faint);
+}
+.paths__card dd {
+  margin: 0;
+  font-size: 0.98em;
+}
+.paths__nuance {
+  margin-top: 2.5rem;
+  padding: 1.4rem 1.6rem;
+  border: 1px solid var(--accent);
+  max-width: 44rem;
+}
+.paths__nuance p {
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .paths__choices,
+  .paths__card dl {
+    grid-template-columns: 1fr;
+  }
+}
