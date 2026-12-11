@@ -22,9 +22,7 @@
     width 1.2s var(--ease-out),
     opacity 1.2s var(--ease-out);
 }
-html[data-mood='chaleur'] .orbs__orb {
-  mix-blend-mode: multiply;
-}
+
 @keyframes orb-drift {
   0% {
     transform: translate(-50%, -50%) scale(1);

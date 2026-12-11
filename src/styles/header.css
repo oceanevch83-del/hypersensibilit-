@@ -46,7 +46,7 @@
 }
 html[data-mood='chaleur'] .hdr__mark::before,
 html[data-mood='chaleur'] .hdr__mark::after {
-  mix-blend-mode: multiply;
+  mix-blend-mode: screen;
 }
 .hdr__mark::before {
   left: 0;
@@ -141,7 +141,7 @@ html[data-mood='chaleur'] .hdr__mark::after {
 .hdr__progress span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, #e5482f, #f2a541 30%, #9fc3dd 60%, #9e4420);
+  background: linear-gradient(90deg, #e5482f, #f2a541 30%, #9fd0ff 60%, #ffc46b);
   transform-origin: left;
 }
 @media (max-width: 720px) {

@@ -1,11 +1,10 @@
 /* bande de transition : du froid vers la lumière */
 .strength__dawn {
-  height: clamp(10rem, 30vh, 18rem);
-  background: linear-gradient(180deg, #161b20 0%, #4a4a4c 35%, #b9a68d 70%, var(--bg) 100%);
-  transition: opacity 1s;
-}
-html[data-mood='chaleur'] .strength__dawn {
-  background: linear-gradient(180deg, #161b20 0%, #4a4a4c 35%, #c9b496 70%, #f1e9dd 100%);
+  position: relative;
+  height: clamp(12rem, 34vh, 20rem);
+  background:
+    radial-gradient(60% 90% at 50% 100%, rgba(255, 196, 107, 0.45), transparent 70%),
+    linear-gradient(180deg, #19294b 0%, #3a2a55 40%, #4e2530 100%);
 }
 
 .strength__light {
@@ -145,8 +144,8 @@ html[data-mood='chaleur'] .strength__dawn {
   background:
     radial-gradient(circle at calc(30% + var(--i) * 12%) 25%, color-mix(in srgb, var(--accent-2) 55%, transparent), transparent 55%),
     radial-gradient(circle at 80% 90%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 60%),
-    #2a1d16;
-  color: #f6ede1;
+    #3b1d2c;
+  color: #fff3ea;
 }
 .card__face--back {
   transform: rotateY(180deg);

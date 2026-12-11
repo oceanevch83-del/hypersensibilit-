@@ -1,9 +1,8 @@
 /* ==========================================================================
    RESSENTIR — système visuel
-   Trois climats qui évoluent avec le récit :
-   - surcharge : nuit, rouge-orangé du ciel de Munch, superpositions
-   - froid     : gris-bleu, typographie mécanique, répétition
-   - chaleur   : papier, terre cuite, lumière
+   Une seule famille de couleurs, profondes et émotionnelles, qui glisse avec
+   le récit : violet (comprendre), prune et cramoisi (le trop-plein), bleu nuit
+   (l'endurcissement), bois de rose (la force). L'ouverture garde sa nuit.
    ========================================================================== */
 
 :root {
@@ -29,44 +28,91 @@
   --accent-2: #f2a541;
   --focus: #f2a541;
   --grain-opacity: 0.09;
+  --glow-a: #3a1a14;
+  --glow-b: #2a0f14;
+  --glow-c: #2e1d0c;
 
   color-scheme: dark;
 }
 
+/* Les climats du récit : une même famille de couleurs profondes et
+   émotionnelles (jamais noires), qui glisse du violet au rouge, puis au
+   bleu et au bois de rose. Seule l'ouverture garde sa nuit d'origine. */
 html[data-mood='definir'] {
-  --bg: #0e0f14;
-  --bg-2: #171922;
-  --fg: #eeeae2;
-  --muted: #a9a8a6;
-  --faint: rgba(238, 234, 226, 0.13);
-  --accent: #f2a541;
-  --accent-2: #e5482f;
-  --focus: #f2a541;
+  --bg: #271d42;
+  --bg-2: #31264f;
+  --fg: #f5eefa;
+  --muted: #c9bedb;
+  --faint: rgba(245, 238, 250, 0.16);
+  --accent: #f6b04a;
+  --accent-2: #ef7896;
+  --focus: #f6b04a;
+  --glow-a: #6b4bd1;
+  --glow-b: #e0628a;
+  --glow-c: #f2a541;
+  --grain-opacity: 0.07;
+}
+
+html[data-mood='intense'] {
+  --bg: #3d1531;
+  --bg-2: #4b1b3d;
+  --fg: #fbefe8;
+  --muted: #dcbcc4;
+  --faint: rgba(251, 239, 232, 0.16);
+  --accent: #ff8a5c;
+  --accent-2: #f6b04a;
+  --focus: #f6b04a;
+  --glow-a: #e5482f;
+  --glow-b: #c8243a;
+  --glow-c: #f2a541;
+  --grain-opacity: 0.08;
 }
 
 html[data-mood='froid'] {
-  --bg: #161b20;
-  --bg-2: #1f262d;
-  --fg: #dde4ea;
-  --muted: #8e9ba6;
-  --faint: rgba(221, 228, 234, 0.12);
-  --accent: #9fc3dd;
-  --accent-2: #6f8ea6;
-  --focus: #b9dcf3;
+  --bg: #19294b;
+  --bg-2: #21355e;
+  --fg: #e8eff9;
+  --muted: #adbed7;
+  --faint: rgba(232, 239, 249, 0.15);
+  --accent: #9fd0ff;
+  --accent-2: #8fb0ec;
+  --focus: #b9dcff;
+  --glow-a: #3d6bd6;
+  --glow-b: #5b7fd6;
+  --glow-c: #7a5bb5;
   --grain-opacity: 0.06;
 }
 
 html[data-mood='chaleur'] {
-  --bg: #f1e9dd;
-  --bg-2: #e7dccb;
-  --fg: #2a1d16;
-  --muted: #6e5a4c;
-  --faint: rgba(42, 29, 22, 0.14);
-  --accent: #9e4420;
-  --accent-2: #d99a3c;
-  --focus: #8a3412;
-  --grain-opacity: 0.07;
-  color-scheme: light;
+  --bg: #4e2530;
+  --bg-2: #5d2e38;
+  --fg: #fff3ea;
+  --muted: #e6c6bc;
+  --faint: rgba(255, 243, 234, 0.16);
+  --accent: #ffc46b;
+  --accent-2: #ff9a7a;
+  --focus: #ffc46b;
+  --glow-a: #ff8f5a;
+  --glow-b: #f2a541;
+  --glow-c: #e9628a;
+  --grain-opacity: 0.06;
+}
+
+/* Les halos d'émotions qui flottent derrière tout le récit */
+@property --glow-a {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #3a1a14;
+}
+@property --glow-b {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2a0f14;
+}
+@property --glow-c {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #2e1d0c;
 }
 
 *,
@@ -91,10 +137,39 @@ body {
   font-variation-settings: 'opsz' 14;
   transition:
     background-color 1.2s var(--ease-in-out),
-    color 1.2s var(--ease-in-out);
+    color 1.2s var(--ease-in-out),
+    --glow-a 1.6s var(--ease-in-out),
+    --glow-b 1.6s var(--ease-in-out),
+    --glow-c 1.6s var(--ease-in-out);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+/* halos d'émotions, fixes derrière le récit */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(42vmax 36vmax at 12% 18%, color-mix(in srgb, var(--glow-a) 55%, transparent), transparent 70%),
+    radial-gradient(38vmax 34vmax at 88% 70%, color-mix(in srgb, var(--glow-b) 50%, transparent), transparent 70%),
+    radial-gradient(30vmax 26vmax at 60% 8%, color-mix(in srgb, var(--glow-c) 34%, transparent), transparent 70%);
+  opacity: 0.55;
+  animation: glow-breathe 18s ease-in-out infinite alternate;
+}
+@keyframes glow-breathe {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.08) translate3d(-2%, 1.5%, 0);
+  }
+}
+html.reduce-motion body::before {
+  animation: none;
 }
 
 /* grain photographique discret */
