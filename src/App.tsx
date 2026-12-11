@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
 import { CursorFX } from './components/CursorFX';
-import { AmbientLights } from './components/AmbientLights';
+import { InnerWorld } from './components/InnerWorld';
 import { Opening } from './sections/Opening';
 import { Overload } from './sections/Overload';
 import { Definition } from './sections/Definition';
@@ -50,7 +50,7 @@ function useNarrativeState() {
               root.dataset.mood = mood;
               sound.setMood(mood);
               const meta = document.querySelector('meta[name="theme-color"]');
-              meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#2b1838');
+              meta?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim() || '#0b0510');
             }
           }
         }
@@ -91,7 +91,7 @@ export default function App() {
         Aller directement au récit
       </a>
       <Header current={current} />
-      <AmbientLights />
+      <InnerWorld />
       <CursorFX />
       <main id="recit">
         <Opening onEnter={() => scrollTo('definir')} />

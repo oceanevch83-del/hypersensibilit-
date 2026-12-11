@@ -14,7 +14,7 @@ import App from './App';
 import { PrefsProvider } from './lib/prefs';
 import { ChoiceProvider } from './lib/choice';
 
-document.documentElement.dataset.mood = 'surcharge';
+document.documentElement.dataset.mood = 'ouverture';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

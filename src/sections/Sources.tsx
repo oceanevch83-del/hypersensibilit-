@@ -28,7 +28,7 @@ export function Sources() {
   const chapterName = (id: string) => CHAPTERS.find((c) => c.id === id);
 
   return (
-    <section id="sources" className="sources" data-mood="chaleur" aria-labelledby="sources-title">
+    <section id="sources" className="sources" data-mood="apaise" aria-labelledby="sources-title">
       <div className="wrap">
         <header className="sources__head">
           <p className="kicker">Sources &amp; méthode</p>

@@ -302,3 +302,45 @@ html[data-mood='chaleur'] .hdr__mark::after {
   font-size: 0.8rem;
   color: var(--muted);
 }
+
+/* réglage du volume, à côté du bouton son */
+.hdr__vol {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 0.2rem;
+}
+.hdr__vol input {
+  --v: 80%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 5.5rem;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent) var(--v), rgba(255, 255, 255, 0.22) var(--v));
+  cursor: pointer;
+}
+.hdr__vol input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px var(--accent);
+}
+.hdr__vol input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px var(--accent);
+}
+.hdr__vol input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+@media (max-width: 600px) {
+  .hdr__vol input {
+    width: 3.6rem;
+  }
+}

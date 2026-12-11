@@ -1,7 +1,6 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { usePrefs } from '../lib/prefs';
-import { Orbs } from '../components/Orbs';
-import { IMAGES } from '../data/images';
+import { plunge, world } from '../lib/world';
 import './opening.css';
 
 const PHRASE = '« T’inquiètes, c’était juste une blague. »';
@@ -19,11 +18,19 @@ const ECHOES = [
   { t: PHRASE, x: 40, y: 26, s: 0.6, b: 6, o: 0.2 },
 ];
 
-const TITLE = ['Trop ressentir', 'pour vivre dans un monde', 'qui ne ressent plus.'];
+const TITLE = ['Trop ressentir.', 'Dans un monde qui ne ressent plus.'];
 
 export function Opening({ onEnter }: { onEnter: () => void }) {
   const { reduceMotion, setSound } = usePrefs();
   const [step, setStep] = useState(0);
+  const [music, setMusic] = useState(true);
+  const [entering, setEntering] = useState(false);
+  const flash = useRef<HTMLDivElement>(null);
+
+  // pendant le prologue, la silhouette reste en retrait ; elle s'allume avec le titre
+  useEffect(() => {
+    world.reveal = step >= 3 ? 1 : 0.3;
+  }, [step]);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -39,17 +46,30 @@ export function Opening({ onEnter }: { onEnter: () => void }) {
     return () => timers.forEach(clearTimeout);
   }, [reduceMotion]);
 
-  const enter = async (withSound: boolean) => {
-    await setSound(withSound);
-    onEnter();
+  /** Entrer : la silhouette s'illumine, la caméra plonge dans les flux, puis la première séquence. */
+  const enter = async () => {
+    if (entering) return;
+    setEntering(true);
+    await setSound(music);
+    if (reduceMotion) {
+      onEnter();
+      setEntering(false);
+      return;
+    }
+    await plunge(() => {
+      document.getElementById('definir')?.scrollIntoView({ behavior: 'instant' as ScrollBehavior });
+    }, flash.current);
+    setEntering(false);
   };
 
   return (
-    <section id="ouverture" className={`opening step-${step}`} data-mood="surcharge" aria-labelledby="titre-principal">
-      <div className="opening__bg" aria-hidden="true">
-        <img src={IMAGES.cri.src} alt="" className="opening__art" />
-        <Orbs voices={{ inquietude: 0.9, peine: 0.7, gene: 0.6, vigilance: 0.8, irritation: 0.5 }} className="opening__orbs" />
-      </div>
+    <section
+      id="ouverture"
+      className={`opening step-${step} ${entering ? 'is-entering' : ''}`}
+      data-mood="ouverture"
+      aria-labelledby="titre-principal"
+    >
+      <div className="opening__flash" ref={flash} aria-hidden="true" />
 
       {/* Acte 1 : la phrase */}
       <div className="opening__phrase" aria-hidden={step >= 3}>
@@ -96,20 +116,23 @@ export function Opening({ onEnter }: { onEnter: () => void }) {
             </span>
           ))}
         </h1>
-        <p className="opening__question lede">Et si ressentir était une forme de résistance&nbsp;?</p>
+        <p className="opening__question lede">Et si notre sensibilité était une force plutôt qu’une faiblesse&nbsp;?</p>
         <div className="opening__actions">
-          <button type="button" className="btn btn--solid" onClick={() => enter(true)}>
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-              <path d="M4 9v6h4l5 4V5L8 9H4z" />
-              <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
-            </svg>
-            Entrer avec le son
+          <button type="button" className="opening__enter" onClick={enter} disabled={entering}>
+            <span>Entrer dans le monde des émotions</span>
           </button>
-          <button type="button" className="btn btn--ghost" onClick={() => enter(false)}>
-            Entrer sans le son
+          <button
+            type="button"
+            className="opening__music"
+            aria-pressed={music}
+            onClick={() => setMusic((m) => !m)}
+            disabled={entering}
+          >
+            <span className="opening__switch" aria-hidden="true" />
+            Bande-son {music ? 'activée' : 'désactivée'}
           </button>
         </div>
-        <p className="opening__meta ui muted">7 séquences · environ 25 minutes · casque conseillé</p>
+        <p className="opening__meta ui muted">7 séquences · environ 25 minutes · casque conseillé · la musique démarre à l’entrée, réglable à tout moment</p>
       </div>
 
       {step < 4 && (

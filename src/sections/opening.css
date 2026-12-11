@@ -5,54 +5,28 @@
   place-items: center;
   overflow: hidden;
   isolation: isolate;
-  background: #2b1838;
-  color: #f8eef2;
+  /* le fond est le « monde intérieur » (WebGL), fixe derrière la page */
+  background: transparent;
+  color: #fff6fb;
+}
+/* sans WebGL : un dégradé néon de secours */
+html:not(.has-world) .opening {
+  background:
+    radial-gradient(40% 50% at 50% 40%, rgba(255, 40, 150, 0.45), transparent 70%),
+    radial-gradient(50% 60% at 30% 70%, rgba(130, 40, 255, 0.4), transparent 70%),
+    radial-gradient(40% 50% at 75% 65%, rgba(20, 210, 255, 0.3), transparent 70%),
+    #07030b;
 }
 
-/* ---------- fond : Le Cri + halos ---------- */
-.opening__bg {
-  position: absolute;
+/* l'éclat de lumière de la plongée */
+.opening__flash {
+  position: fixed;
   inset: 0;
-  z-index: -1;
-}
-.opening__art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 35%;
+  z-index: 400;
+  pointer-events: none;
   opacity: 0;
-  filter: saturate(1.1) contrast(1.05) brightness(0.55);
-  transform: scale(1.12);
-  transition:
-    opacity 3s var(--ease-out),
-    transform 14s var(--ease-out);
-}
-.opening.step-2 .opening__art {
-  opacity: 0.16;
-}
-.opening.step-3 .opening__art,
-.opening.step-4 .opening__art {
-  opacity: 0.5;
-  transform: scale(1);
-}
-.opening__bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
   background:
-    radial-gradient(ellipse at 50% 60%, transparent 0%, rgba(43, 24, 56, 0.55) 55%, #2b1838 100%),
-    linear-gradient(180deg, rgba(43, 24, 56, 0.6) 0%, transparent 30%, transparent 60%, #2b1838 100%);
-}
-.opening__orbs {
-  opacity: 0;
-  transition: opacity 3s var(--ease-out);
-}
-.opening.step-2 .opening__orbs,
-.opening.step-3 .opening__orbs,
-.opening.step-4 .opening__orbs {
-  opacity: 0.55;
+    radial-gradient(circle at 50% 42%, #fff 0%, #ffe3f4 18%, rgba(255, 80, 180, 0.9) 45%, rgba(120, 40, 255, 0.95) 75%, #12051c 100%);
 }
 
 /* ---------- acte 1 : la phrase ---------- */
@@ -203,9 +177,22 @@
 /* ---------- acte 2 : le titre ---------- */
 .opening__title {
   position: relative;
-  padding-block: 6rem 4rem;
-  text-align: left;
+  z-index: 1;
+  align-self: end;
+  width: 100%;
+  padding-block: 6rem clamp(2rem, 6svh, 4.5rem);
+  text-align: center;
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s var(--ease-out), transform 1.6s var(--ease-in-out), filter 1.2s;
+}
+/* un voile sombre derrière le texte, pour qu'il reste lisible sur les flux */
+.opening__title::before {
+  content: '';
+  position: absolute;
+  inset: 8% -10% -10%;
+  z-index: -1;
+  background: radial-gradient(60% 55% at 50% 58%, rgba(5, 2, 9, 0.78), rgba(5, 2, 9, 0.45) 55%, transparent 80%);
   pointer-events: none;
 }
 .opening.step-3 .opening__title,
@@ -213,8 +200,15 @@
   opacity: 1;
   pointer-events: auto;
 }
+.opening.is-entering .opening__title {
+  opacity: 0;
+  transform: scale(1.15);
+  filter: blur(8px);
+  pointer-events: none;
+}
 .opening__kicker {
   margin: 0 0 1.4rem;
+  color: #ffd2ec;
   opacity: 0;
   transition: opacity 1s 0.2s;
 }
@@ -223,27 +217,48 @@
   opacity: 1;
 }
 .opening__h1 {
-  font-size: clamp(2.6rem, 0.9rem + 6.4vw, 7.6rem);
-}
-@media (min-width: 721px) {
-  .opening__line {
-    white-space: nowrap;
-  }
+  margin: 0;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 28px rgba(255, 60, 170, 0.45),
+    0 2px 18px rgba(0, 0, 0, 0.85);
 }
 .opening__line {
   display: block;
   opacity: 0;
-  transform: translateY(0.4em);
-  filter: blur(8px);
+  transform: translateY(0.35em);
+  filter: blur(10px);
   transition:
-    opacity 1.4s var(--ease-out),
-    transform 1.6s var(--ease-out),
-    filter 1.4s var(--ease-out);
-  transition-delay: calc(var(--i) * 380ms);
+    opacity 1.6s var(--ease-out),
+    transform 1.8s var(--ease-out),
+    filter 1.6s var(--ease-out),
+    letter-spacing 2.4s var(--ease-out);
+  transition-delay: calc(var(--i) * 1100ms);
 }
-.opening__line:nth-child(3) {
-  color: #ff8a65;
-  font-style: italic;
+/* « TROP RESSENTIR. » : grand, affirmé */
+.opening__line:nth-child(1) {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 144;
+  font-weight: 400;
+  font-size: clamp(2.7rem, 0.8rem + 6.2vw, 7.4rem);
+  line-height: 0.95;
+  white-space: nowrap;
+  letter-spacing: 0.12em;
+  background: linear-gradient(100deg, #fff 20%, #ffd0ec 45%, #b9f3ff 70%, #fff 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 22px rgba(255, 60, 170, 0.55)) drop-shadow(0 3px 14px rgba(0, 0, 0, 0.8));
+}
+/* « DANS UN MONDE QUI NE RESSENT PLUS. » : fin, espacé */
+.opening__line:nth-child(2) {
+  margin-top: 1.1rem;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: clamp(0.95rem, 0.7rem + 1.15vw, 1.65rem);
+  letter-spacing: 0.42em;
+  color: #fff;
 }
 .opening.step-3 .opening__line,
 .opening.step-4 .opening__line {
@@ -251,36 +266,133 @@
   transform: none;
   filter: none;
 }
+.opening.step-3 .opening__line:nth-child(1),
+.opening.step-4 .opening__line:nth-child(1) {
+  letter-spacing: 0.02em;
+  filter: drop-shadow(0 0 22px rgba(255, 60, 170, 0.55)) drop-shadow(0 3px 14px rgba(0, 0, 0, 0.8));
+}
+.opening.step-3 .opening__line:nth-child(2),
+.opening.step-4 .opening__line:nth-child(2) {
+  letter-spacing: 0.26em;
+}
 .opening__question {
-  margin: 1.6rem 0 2rem;
+  margin: 1.8rem auto 2.2rem;
+  max-width: 34rem;
   font-style: italic;
-  color: #eadbe6;
+  color: #ffe9f5;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
   opacity: 0;
-  transition: opacity 1.2s var(--ease-out);
+  transition: opacity 1.4s var(--ease-out) 0.4s;
 }
 .opening__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
   opacity: 0;
   transform: translateY(10px);
   transition:
-    opacity 1s var(--ease-out) 0.3s,
-    transform 1s var(--ease-out) 0.3s;
+    opacity 1s var(--ease-out) 0.9s,
+    transform 1s var(--ease-out) 0.9s;
 }
-.opening__actions .btn--ghost {
-  border-color: rgba(248, 238, 242, 0.35);
+/* le bouton principal : une lumière néon qui respire */
+.opening__enter {
+  position: relative;
+  padding: 1.05rem 2.2rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: clamp(0.82rem, 0.74rem + 0.35vw, 1rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(100deg, #ff2d95, #8a2be2 45%, #18c8ff 80%, #ff2d95);
+  background-size: 220% 100%;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+    0 0 26px rgba(255, 45, 149, 0.55),
+    0 0 70px rgba(138, 43, 226, 0.45);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  animation: enter-flow 6s linear infinite, enter-breathe 3.2s ease-in-out infinite;
+  transition: transform 0.35s var(--ease-out);
 }
-.opening__actions .btn--ghost:hover {
-  background: #f8eef2;
-  color: #2b1838;
+.opening__enter:hover,
+.opening__enter:focus-visible {
+  transform: scale(1.05);
+}
+.opening__enter:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+@keyframes enter-flow {
+  to {
+    background-position: -220% 0;
+  }
+}
+@keyframes enter-breathe {
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.45) inset,
+      0 0 40px rgba(255, 45, 149, 0.8),
+      0 0 110px rgba(24, 200, 255, 0.45);
+  }
+}
+.opening__music {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  color: #f1dcea;
+}
+.opening__switch {
+  position: relative;
+  width: 2.1rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  transition: background-color 0.3s;
+}
+.opening__switch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.15rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: -0.4rem;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.3s var(--ease-out);
+}
+.opening__music[aria-pressed='true'] .opening__switch {
+  background: #ff2d95;
+  box-shadow: 0 0 12px rgba(255, 45, 149, 0.7);
+}
+.opening__music[aria-pressed='true'] .opening__switch::after {
+  transform: translateX(0.9rem);
+}
+.opening__music:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 .opening__meta {
-  margin: 1.4rem 0 0;
-  font-size: 0.8rem;
+  margin: 1.4rem auto 0;
+  max-width: 34rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
+  color: #d9c6d6;
   opacity: 0;
-  transition: opacity 1s 0.6s;
+  transition: opacity 1s 1.3s;
 }
 .opening.step-4 .opening__question,
 .opening.step-4 .opening__actions,
@@ -288,12 +400,15 @@
   opacity: 1;
   transform: none;
 }
+html.reduce-motion .opening__enter {
+  animation: none;
+}
 
 .opening__skip {
   position: absolute;
   right: var(--gutter);
   bottom: 1.6rem;
-  color: #d3c0d3;
+  color: #f1dcea;
 }
 
 @media (max-width: 720px) {
@@ -310,5 +425,11 @@
   .opening__echoes span {
     white-space: normal;
     max-width: 80%;
+  }
+}
+@media (max-width: 520px) {
+  .opening__enter {
+    padding: 0.95rem 1.4rem;
+    letter-spacing: 0.12em;
   }
 }

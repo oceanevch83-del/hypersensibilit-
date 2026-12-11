@@ -6,6 +6,8 @@ interface Prefs {
   reduceMotion: boolean;
   setSound: (on: boolean) => Promise<void>;
   setReduceMotion: (on: boolean) => void;
+  volume: number;
+  setVolume: (v: number) => void;
 }
 
 const PrefsContext = createContext<Prefs | null>(null);
@@ -32,6 +34,14 @@ function store(key: string, v: boolean) {
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [soundOn, setSoundOn] = useState(false);
+  const [volume, setVol] = useState<number>(() => {
+    try {
+      const v = parseFloat(localStorage.getItem('ressentir.volume') ?? '');
+      return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.8;
+    } catch {
+      return 0.8;
+    }
+  });
   const [reduceMotion, setReduce] = useState<boolean>(() => readStored('ressentir.reduce') ?? !!systemReduced());
 
   useEffect(() => {
@@ -48,14 +58,27 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  useEffect(() => {
+    sound.setVolume(volume);
+  }, [volume]);
+
+  const setVolume = useCallback((v: number) => {
+    setVol(v);
+    try {
+      localStorage.setItem('ressentir.volume', String(v));
+    } catch {
+      /* stockage indisponible */
+    }
+  }, []);
+
   const setReduceMotion = useCallback((on: boolean) => {
     setReduce(on);
     store('ressentir.reduce', on);
   }, []);
 
   const value = useMemo(
-    () => ({ soundOn, reduceMotion, setSound, setReduceMotion }),
-    [soundOn, reduceMotion, setSound, setReduceMotion],
+    () => ({ soundOn, reduceMotion, setSound, setReduceMotion, volume, setVolume }),
+    [soundOn, reduceMotion, setSound, setReduceMotion, volume, setVolume],
   );
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>;
 }

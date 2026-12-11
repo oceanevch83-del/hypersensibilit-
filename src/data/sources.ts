@@ -195,8 +195,8 @@ export const sources: Source[] = [
     details: 'Huile, tempera et pastel sur carton, 91 × 73 cm.',
     url: 'https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg',
     linkLabel: 'Reproduction (Wikimedia Commons, domaine public)',
-    note: 'Image d’ouverture : la saturation, le sentiment d’être submergé.',
-    chapters: ['ouverture', 'trop'],
+    note: 'Œuvre évoquée dans « Trop intense » : la saturation, le sentiment d’être submergé.',
+    chapters: ['trop'],
   },
 
   /* ---------------- Podcasts ---------------- */

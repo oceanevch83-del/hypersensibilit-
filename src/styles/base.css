@@ -1,6 +1,7 @@
 /* ==========================================================================
    RESSENTIR — système visuel
-   Une palette unique et émotionnelle (prune, corail, or), du début à la fin.
+   Un noir profond traversé de couleurs néon (rose fluo, violet électrique,
+   cyan, jaune solaire, orange), du début à la fin.
    ========================================================================== */
 
 :root {
@@ -17,40 +18,41 @@
   --header-h: 3.5rem;
 
   /* palette unique du récit, ouverture comprise */
-  --bg: #2b1838;
-  --bg-2: #382147;
-  --fg: #f8eef2;
-  --muted: #d3c0d3;
-  --faint: rgba(248, 238, 242, 0.16);
-  --accent: #ff9470;
-  --accent-2: #f6b04a;
-  --focus: #f6b04a;
+  --bg: #0b0510;
+  --bg-2: #170b20;
+  --fg: #fbf3f8;
+  --muted: #d6c6d8;
+  --faint: rgba(251, 243, 248, 0.16);
+  --accent: #ff5fae;
+  --accent-2: #ffc94a;
+  --focus: #ffc94a;
   --grain-opacity: 0.08;
-  --glow-a: #7b3fa8;
-  --glow-b: #d9485f;
-  --glow-c: #f2a541;
+  --glow-a: #8a2be2;
+  --glow-b: #ff2d95;
+  --glow-c: #18c8ff;
 
   color-scheme: dark;
 }
 
-/* Une seule palette pour tout le récit : un crépuscule prune, profond mais
-   jamais noir, réchauffé par le corail et l'or du ciel de Munch.
-   (Les noms de climat ne servent plus qu'à la musique.) */
+/* Une seule palette pour tout le récit. Les climats (data-mood) changent la
+   musique et le « monde intérieur » animé en fond, pas les couleurs du texte. */
+html[data-mood='ouverture'],
+html[data-mood='apaise'],
 html[data-mood='definir'],
 html[data-mood='intense'],
 html[data-mood='froid'],
 html[data-mood='chaleur'] {
-  --bg: #2b1838;
-  --bg-2: #382147;
-  --fg: #f8eef2;
-  --muted: #d3c0d3;
-  --faint: rgba(248, 238, 242, 0.16);
-  --accent: #ff9470;
-  --accent-2: #f6b04a;
-  --focus: #f6b04a;
-  --glow-a: #7b3fa8;
-  --glow-b: #d9485f;
-  --glow-c: #f2a541;
+  --bg: #0b0510;
+  --bg-2: #170b20;
+  --fg: #fbf3f8;
+  --muted: #d6c6d8;
+  --faint: rgba(251, 243, 248, 0.16);
+  --accent: #ff5fae;
+  --accent-2: #ffc94a;
+  --focus: #ffc94a;
+  --glow-a: #8a2be2;
+  --glow-b: #ff2d95;
+  --glow-c: #18c8ff;
   --grain-opacity: 0.07;
 }
 
@@ -58,17 +60,17 @@ html[data-mood='chaleur'] {
 @property --glow-a {
   syntax: '<color>';
   inherits: true;
-  initial-value: #7b3fa8;
+  initial-value: #8a2be2;
 }
 @property --glow-b {
   syntax: '<color>';
   inherits: true;
-  initial-value: #d9485f;
+  initial-value: #ff2d95;
 }
 @property --glow-c {
   syntax: '<color>';
   inherits: true;
-  initial-value: #f2a541;
+  initial-value: #18c8ff;
 }
 
 *,
@@ -126,6 +128,31 @@ body::before {
 }
 html.reduce-motion body::before {
   animation: none;
+}
+/* avec le monde intérieur (WebGL), les halos CSS de secours s'effacent */
+html.has-world body::before {
+  display: none;
+}
+
+/* le monde intérieur : fixe derrière tout le récit */
+.inner-world {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 1.6s var(--ease-in-out);
+}
+html[data-mood='ouverture'] .inner-world {
+  opacity: 1;
+}
+html[data-mood='intense'] .inner-world {
+  opacity: 0.5;
+}
+html[data-mood='froid'] .inner-world {
+  opacity: 0.38;
 }
 
 /* grain photographique discret */
