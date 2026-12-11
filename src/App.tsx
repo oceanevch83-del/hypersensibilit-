@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Header } from './components/Header';
+import { CursorFX } from './components/CursorFX';
 import { Opening } from './sections/Opening';
 import { Overload } from './sections/Overload';
 import { Definition } from './sections/Definition';
@@ -70,6 +71,7 @@ export default function App() {
         Aller directement au récit
       </a>
       <Header current={current} />
+      <CursorFX />
       <main id="recit">
         <Opening onEnter={() => scrollTo('definir')} />
         <Definition />
