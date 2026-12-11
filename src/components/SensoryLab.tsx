@@ -70,7 +70,7 @@ export function SensoryLab() {
     if (soundOn) {
       if (s.sound === 'siren') sound.siren();
       else if (s.id === 'image') sound.murmur(2.2);
-      else sound.chime(s.id === 'silence' ? 330 : 520);
+      else sound.note(sound.moodNote() - (s.id === 'silence' ? 12 : 0), 0.45);
     }
   };
 

@@ -4,7 +4,6 @@ import { usePrefs } from '../lib/prefs';
 import { sound } from '../lib/sound';
 
 const COLORS = Object.values(VOICES).map((v) => v.color);
-const NOTES = [62, 64, 66, 69, 71, 74, 76];
 const RGB = COLORS.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
 const rgba = (c: number[], a: number) => `rgba(${c[0] | 0}, ${c[1] | 0}, ${c[2] | 0}, ${a})`;
 
@@ -201,7 +200,7 @@ export function CursorFX() {
       const c = COLORS[Math.floor(Math.random() * COLORS.length)];
       rings.push({ x: e.clientX, y: e.clientY, t: 0, c });
       spawn(e.clientX, e.clientY, ui ? 6 : 16, ui ? 1.6 : 2.6, true);
-      if (!ui && soundRef.current) sound.note(NOTES[Math.floor(Math.random() * NOTES.length)], 0.3);
+      if (!ui && soundRef.current) sound.note(sound.moodNote(), 0.3);
       wake();
     };
     const onLeave = () => {

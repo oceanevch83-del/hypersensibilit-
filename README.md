@@ -28,7 +28,7 @@ Le site comprend aussi :
 - une bibliographie filtrable ;
 - les crédits de toutes les images.
 
-Tout le récit, ouverture comprise, garde une seule palette, profonde et émotionnelle (prune, corail, or). Les six couleurs des émotions flottent en lumières diffuses derrière le texte et s'écartent doucement sous la souris. Le curseur est suivi d'une petite lumière qui respire et passe d'une couleur d'émotion à l'autre, avec une traînée de poussières lumineuses ; chaque clic produit une onde. Avec le son, chaque clic sur un élément interactif a son petit son, et un piano de fond (une valse lente, composée en direct et originale) accompagne chaque séquence : il reste discret et s'efface un instant sous chaque son interactif.
+Tout le récit, ouverture comprise, garde une seule palette, profonde et émotionnelle (prune, corail, or). Les six couleurs des émotions flottent en lumières diffuses derrière le texte et s'écartent doucement sous la souris. Le curseur est suivi d'une petite lumière qui respire et passe d'une couleur d'émotion à l'autre, avec une traînée de poussières lumineuses ; chaque clic produit une onde. Avec le son, chaque clic sur un élément interactif a son petit son, et un piano de fond (une valse lente, composée en direct et originale) accompagne chaque séquence : il reste très discret et s'efface un instant sous chaque son interactif. Tous les sons (émotions, clics, cartes) sont accordés sur la tonalité de la séquence en cours.
 
 ## Technologies
 

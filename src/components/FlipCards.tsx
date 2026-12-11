@@ -14,7 +14,7 @@ export function FlipCards() {
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const [seen, setSeen] = useState<Set<string>>(new Set());
 
-  const toggle = (id: string, i: number) => {
+  const toggle = (id: string, _i?: number) => {
     setFlipped((f) => {
       const n = new Set(f);
       if (n.has(id)) n.delete(id);
@@ -22,7 +22,7 @@ export function FlipCards() {
       return n;
     });
     setSeen((s) => new Set(s).add(id));
-    if (soundOn) sound.chime(440 * Math.pow(2, (i * 3) / 12));
+    if (soundOn) sound.note(sound.moodNote(), 0.45);
   };
 
   const complete = seen.size === CARDS.length;

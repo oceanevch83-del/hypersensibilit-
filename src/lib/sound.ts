@@ -33,6 +33,8 @@ interface Waltz {
   beat: number;
   rest: number;
   inner: boolean;
+  /** notes des sons d'interaction, dans la même tonalité (pentatonique) */
+  penta: number[];
 }
 const PIANO: Partial<Record<Mood, Waltz>> = {
   // tendre, en majeur
@@ -47,19 +49,21 @@ const PIANO: Partial<Record<Mood, Waltz>> = {
     beat: 620,
     rest: 0.35,
     inner: true,
+    penta: [72, 74, 76, 79, 81, 84],
   },
-  // plus serré, en mineur
+  // plus serré, en si mineur : la même tonalité que les notes des émotions
   intense: {
     chords: [
-      [50, [62, 65, 69]],
-      [46, [62, 65, 70]],
-      [43, [62, 67, 70]],
+      [47, [62, 66, 71]],
+      [43, [62, 67, 71]],
+      [50, [62, 66, 69]],
       [45, [61, 64, 69]],
     ],
-    melody: [69, 70, 72, 74, 76, 77],
+    melody: [69, 71, 73, 74, 76, 78],
     beat: 520,
     rest: 0.45,
     inner: true,
+    penta: [74, 76, 78, 81, 83, 86],
   },
   // presque rien : une basse, des notes hautes isolées
   froid: {
@@ -71,6 +75,7 @@ const PIANO: Partial<Record<Mood, Waltz>> = {
     beat: 900,
     rest: 0.6,
     inner: false,
+    penta: [69, 72, 74, 76, 79, 81],
   },
   // chaleureux, en majeur
   chaleur: {
@@ -84,11 +89,12 @@ const PIANO: Partial<Record<Mood, Waltz>> = {
     beat: 600,
     rest: 0.3,
     inner: true,
+    penta: [72, 74, 77, 79, 81, 84],
   },
 };
 
 /** volume du piano de fond, relatif aux sons interactifs (= 1) */
-const BG_LEVEL = 0.32;
+const BG_LEVEL = 0.16;
 
 export const midiToFreq = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -275,7 +281,7 @@ class SoundEngine {
     const t = this.ctx.currentTime;
     const g = this.bgBus.gain;
     g.cancelScheduledValues(t);
-    g.setTargetAtTime(BG_LEVEL * 0.35, t, 0.05);
+    g.setTargetAtTime(BG_LEVEL * 0.2, t, 0.05);
     g.setTargetAtTime(BG_LEVEL, t + hold, 0.8);
   }
 
@@ -328,6 +334,12 @@ class SoundEngine {
     this.pianoNote(mel[idx], (0.36 + Math.random() * 0.1) * soft, when, 0.25, this.bgBus);
   }
 
+  /** Une note claire, dans la tonalité de la séquence en cours. */
+  moodNote() {
+    const p = PIANO[this.mood]?.penta ?? [72, 74, 76, 79, 81, 84];
+    return p[Math.floor(Math.random() * p.length)];
+  }
+
   /**
    * Petit son de clic sur un élément interactif : un « tic » feutré et une
    * note claire, tirée d'une gamme pentatonique (elle sonne toujours juste).
@@ -349,8 +361,7 @@ class SoundEngine {
     o.start(t0);
     o.stop(t0 + 0.1);
     if (midi === null) return; // l'élément joue déjà sa propre musique : juste le « tic »
-    const PENTA = [72, 74, 76, 79, 81, 84];
-    this.pianoNote(midi ?? PENTA[Math.floor(Math.random() * PENTA.length)], 0.32, 0.005, (Math.random() - 0.5) * 0.6);
+    this.pianoNote(midi ?? this.moodNote(), 0.32, 0.005, (Math.random() - 0.5) * 0.6);
   }
 
   /* --------------------------- contrôle --------------------------- */
