@@ -60,23 +60,61 @@ export function Consequences({ path, id, stagger = true }: { path: Path; id: Pat
   );
 }
 
-/** Les deux options, à la manière d'un jeu à choix : touches A / D ou clic. */
+/** Les deux options, à la manière d'un jeu à choix : touches A / D (ou flèches) ou clic. */
 export function ChoiceOptions({ onPick, disabled }: { onPick: (id: PathId) => void; disabled?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pressed, setPressed] = useState<PathId | null>(null);
+  const pickRef = useRef(onPick);
+  pickRef.current = onPick;
+
+  useEffect(() => {
+    if (disabled) return;
+    let timer = 0;
+    const onKey = (e: KeyboardEvent) => {
+      const el = ref.current;
+      if (!el || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      // actif dès que les options sont visibles à l'écran
+      const r = el.getBoundingClientRect();
+      if (r.bottom <= 0 || r.top >= window.innerHeight || r.height === 0) return;
+      const k = e.key.toLowerCase();
+      let id: PathId | null = null;
+      if (k === 'a' || k === 'q' || e.key === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'KeyQ') id = 'dire';
+      else if (k === 'd' || e.key === 'ArrowRight' || e.code === 'KeyD') id = 'taire';
+      if (!id) return;
+      e.preventDefault();
+      const chosen = id;
+      setPressed(chosen);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        setPressed(null);
+        pickRef.current(chosen);
+      }, 260);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.clearTimeout(timer);
+    };
+  }, [disabled]);
+
   return (
-    <div className="choice__overlay">
+    <div className="choice__overlay" ref={ref}>
       <p className="choice__ask">
         <TalkIcon />
         <span>Que faites-vous&nbsp;?</span>
         <TalkIcon />
       </p>
-      <div className="choice__opts" role="group" aria-label="Choisir une réaction">
+      <div className="choice__opts" role="group" aria-label="Choisir une réaction (touches A ou D)">
         {PATH_IDS.map((id, i) => (
           <button
             key={id}
             type="button"
-            className={`choice__opt choice__opt--${i === 0 ? 'left' : 'right'}`}
+            className={`choice__opt choice__opt--${i === 0 ? 'left' : 'right'} ${pressed === id ? 'is-pressed' : ''}`}
             onClick={() => onPick(id)}
             disabled={disabled}
+            aria-keyshortcuts={i === 0 ? 'A' : 'D'}
           >
             {i === 0 && <span className="choice__label">{PATHS[id].label}</span>}
             <kbd className="choice__key" aria-hidden="true">
@@ -100,8 +138,6 @@ export function ChoiceGame() {
   const { choice, choose } = useChoice();
   const { soundOn } = usePrefs();
   const [toast, setToast] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
   const pick = (id: PathId) => {
     if (choice) return;
     choose(id);
@@ -115,26 +151,8 @@ export function ChoiceGame() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  // touches A / D (ou flèches) quand la scène est à l'écran
-  useEffect(() => {
-    if (choice) return;
-    const onKey = (e: KeyboardEvent) => {
-      const el = ref.current;
-      if (!el || e.altKey || e.ctrlKey || e.metaKey) return;
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      const r = el.getBoundingClientRect();
-      if (r.bottom < innerHeight * 0.3 || r.top > innerHeight * 0.7) return;
-      const k = e.key.toLowerCase();
-      if (k === 'a' || k === 'q' || e.key === 'ArrowLeft') pick('dire');
-      if (k === 'd' || e.key === 'ArrowRight') pick('taire');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-
   return (
-    <div className="choice wrap" id="choix" ref={ref}>
+    <div className="choice wrap" id="choix">
       <p className="kicker choice__kicker">Séquence 04 · Le choix</p>
       <p className="choice__setting">
         Entre amis, un soir. Quelqu’un montre une vidéo violente sur son téléphone. Tout le monde rit. Vous, non&nbsp;:

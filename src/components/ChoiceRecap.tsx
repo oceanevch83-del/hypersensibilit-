@@ -35,7 +35,12 @@ export function ChoiceRecap() {
         </p>
         <div className="choice__stage">
           <MangaScene state="idle" />
-          <ChoiceOptions onPick={(id) => choose(id)} />
+          <ChoiceOptions
+            onPick={(id) => {
+              choose(id);
+              if (soundOn) sound.chord(id === 'dire' ? [62, 66, 69, 74] : [57, 60, 64, 69], 0.4, 0.09);
+            }}
+          />
         </div>
       </div>
     );
