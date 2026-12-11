@@ -178,7 +178,7 @@ export function Sources() {
 
         <footer className="colophon ui">
           <p className="colophon__title">Ressentir — un webdocumentaire sur l’hypersensibilité</p>
-          <p>Conception éditoriale et textes&nbsp;: Amandine Habay et Océane Viola–Chotteau.</p>
+          <p>Conception éditoriale et textes&nbsp;: d’après les articles de l’équipe de rédaction.</p>
           <p>
             Ce webdocumentaire ne remplace pas un avis médical ou psychologique. Si une situation vous pèse, parlez-en à un
             professionnel de santé ou à une personne de confiance.
